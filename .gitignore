@@ -1,0 +1,13 @@
+# Godot 4 engine ignores
+.godot/
+*.translation
+
+# System & OS files
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Large binary builds (keep web folder tracked with .gitkeep)
+build/windows/
+build/linux/
+build/mac/
