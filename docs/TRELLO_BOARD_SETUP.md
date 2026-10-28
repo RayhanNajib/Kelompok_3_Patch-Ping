@@ -49,22 +49,22 @@ LUARAN WAJIB PROYEK (TARGET DELIVERABLES)
 
 ## 2. Struktur Kolom (Lists) Papan Trello
 
-1. `📌 INFO & DOKUMEN PROYEK`
-2. `📋 BACKLOG FITUR & ASET`
-3. `🚀 SPRINT 1 (MINGGU 1): Pondasi Engine & Asset Setup`
-4. `⚙️ SPRINT 2 (MINGGU 2): Core Mechanics & Workbench`
-5. `🔍 SPRINT 3 (MINGGU 3): ICMP Terminal, Audio & 3 Level`
-6. `🏁 SPRINT 4 (MINGGU 4): Polish, Web Build, Trailer, Testing & HKI`
-7. `🔄 IN PROGRESS`
-8. `🧪 REVIEW & QA`
-9. `✅ DONE / VERIFIED`
-10. `📊 LAPORAN DOSEN (WEEKLY LOGBOOK)`
+1. ` INFO & DOKUMEN PROYEK`
+2. ` BACKLOG FITUR & ASET`
+3. ` SPRINT 1 (MINGGU 1): Pondasi Engine & Asset Setup`
+4. ` SPRINT 2 (MINGGU 2): Core Mechanics & Workbench`
+5. ` SPRINT 3 (MINGGU 3): ICMP Terminal, Audio & 3 Level`
+6. ` SPRINT 4 (MINGGU 4): Polish, Web Build, Trailer, Testing & HKI`
+7. ` IN PROGRESS`
+8. ` REVIEW & QA`
+9. ` DONE / VERIFIED`
+10. ` LAPORAN DOSEN (WEEKLY LOGBOOK)`
 
 ---
 
 ## 3. Rincian Kartu Per Kolom (Card by Card)
 
-### DAFTAR 1: 📌 INFO & DOKUMEN PROYEK
+### DAFTAR 1:  INFO & DOKUMEN PROYEK
 
 #### Kartu 1.1: [DOC] Berkas Spesifikasi, Pedoman & SOP Repositori
 - **Members**: Rayhan, Luigy, Faizun, Dosen, Asprak
@@ -82,7 +82,7 @@ LUARAN WAJIB PROYEK (TARGET DELIVERABLES)
 
 ---
 
-### DAFTAR 3: 🚀 SPRINT 1 (MINGGU 1): Pondasi Engine & Asset Setup
+### DAFTAR 3:  SPRINT 1 (MINGGU 1): Pondasi Engine & Asset Setup
 
 #### Kartu 1.A: [DEV] Inisialisasi Proyek Godot 4 & Target Export WebGL 2.0
 - **Member**: Muhammad Rayhan Najib
@@ -121,7 +121,7 @@ LUARAN WAJIB PROYEK (TARGET DELIVERABLES)
 
 ---
 
-### DAFTAR 4: ⚙️ SPRINT 2 (MINGGU 2): Core Mechanics & Workbench
+### DAFTAR 4:  SPRINT 2 (MINGGU 2): Core Mechanics & Workbench
 
 #### Kartu 2.A: [DEV] Mini-Game Meja Kerja (Kupas, Urut Pin T568, Crimp & Tester)
 - **Member**: Muhammad Rayhan Najib
@@ -162,7 +162,7 @@ LUARAN WAJIB PROYEK (TARGET DELIVERABLES)
 
 ---
 
-### DAFTAR 5: 🔍 SPRINT 3 (MINGGU 3): ICMP Terminal, Audio & 3 Level
+### DAFTAR 5:  SPRINT 3 (MINGGU 3): ICMP Terminal, Audio & 3 Level
 
 #### Kartu 3.A: [DEV] Virtual Terminal ICMP Ping & Simulasi Latensi RTT
 - **Member**: Muhammad Rayhan Najib
@@ -202,7 +202,7 @@ LUARAN WAJIB PROYEK (TARGET DELIVERABLES)
 
 ---
 
-### DAFTAR 6: 🏁 SPRINT 4 (MINGGU 4): Polish, Web Build, Trailer, Testing & HKI
+### DAFTAR 6:  SPRINT 4 (MINGGU 4): Polish, Web Build, Trailer, Testing & HKI
 
 #### Kartu 4.A: [DEV] Halaman About/Credits & Build Web HTML5 (GL Compatibility)
 - **Member**: Muhammad Rayhan Najib
@@ -254,30 +254,30 @@ LUARAN WAJIB PROYEK (TARGET DELIVERABLES)
 
 ---
 
-### DAFTAR 10: 📊 LAPORAN DOSEN (WEEKLY LOGBOOK)
+### DAFTAR 10:  LAPORAN DOSEN (WEEKLY LOGBOOK)
 
-#### Kartu L1: 📑 Logbook Minggu 1: Arsitektur Engine & Setup Ruang Kerja
+#### Kartu L1:  Logbook Minggu 1: Arsitektur Engine & Setup Ruang Kerja
 - **Checklist Evaluasi Dosen/Asprak**:
   - [ ] Struktur folder Godot 4 bersih dan isolasi folder `assets_raw_ai/` terpenuhi
   - [ ] Dokumen GDD v1.0.0 selesai memuat 3 atribut, 3 collectible item, dan 3 level
   - [ ] Repositori GitHub terkonfigurasi PRIVATE tanpa invite dosen/asprak
   - [ ] Seluruh kartu Trello Minggu 1 memiliki penanggung jawab jelas
 
-#### Kartu L2: 📑 Logbook Minggu 2: Prototipe Meja Kerja Crimping & Toko Alat
+#### Kartu L2:  Logbook Minggu 2: Prototipe Meja Kerja Crimping & Toko Alat
 - **Checklist Evaluasi Dosen/Asprak**:
   - [ ] Mini-game perakitan kabel T568A dan T568B dapat dimainkan
   - [ ] Cable continuity tester 8-LED berfungsi sekuensial
   - [ ] Sistem ekonomi upah uang (`Rp`) dan item boost terintegrasi
   - [ ] Aset sprite meja kerja buatan Luigy telah lolos kurasi ke folder `assets/sprites/`
 
-#### Kartu L3: 📑 Logbook Minggu 3: Terminal ICMP Ping, SFX & 3 Level Cerita
+#### Kartu L3:  Logbook Minggu 3: Terminal ICMP Ping, SFX & 3 Level Cerita
 - **Checklist Evaluasi Dosen/Asprak**:
   - [ ] Terminal diagnostik ICMP `ping` memvalidasi RTT latensi dan status galat (RTO)
   - [ ] Skenario 3 level materi (Lab CBT, Kantor Startup, NOC Server Room) selesai
   - [ ] Audio BGM lo-fi dan SFX taktil buatan Faizun telah terpasang di bus audio
   - [ ] Progres integrasi sistem mencapai minimal 85%
 
-#### Kartu L4: 📑 Logbook Minggu 4: Rilis Web Build, Poster Steam, Trailer & HKI
+#### Kartu L4:  Logbook Minggu 4: Rilis Web Build, Poster Steam, Trailer & HKI
 - **Checklist Evaluasi Dosen/Asprak**:
   - [ ] Game berhasil di-export ke Web HTML5 dan dapat dimainkan via browser
   - [ ] Halaman About/Credits memuat foto, nama, NIM pengembang, serta Dosen & Asprak

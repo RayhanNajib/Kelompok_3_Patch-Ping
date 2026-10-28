@@ -1,7 +1,7 @@
 # INSTRUMEN UJI COBA ALPHA (ALPHA TESTING FORM)
 # Game: Patch & Ping
 > **Tujuan**: Lembar penilaian pengujian fungsionalitas dan pengalaman bermain oleh kelompok penilai eksternal (Kelompok Mahasiswa Lain).  
-> **Petunjuk**: Berikan tanda centang (✓) pada skala 1 (Sangat Kurang) hingga 5 (Sangat Baik) serta tuliskan kritik/saran objektif.
+> **Petunjuk**: Berikan tanda centang () pada skala 1 (Sangat Kurang) hingga 5 (Sangat Baik) serta tuliskan kritik/saran objektif.
 
 ---
 
