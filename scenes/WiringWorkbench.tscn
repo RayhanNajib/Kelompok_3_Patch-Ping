@@ -1,0 +1,88 @@
+[gd_scene load_steps=3 format=3 uid="uid://c8wiringwb001"]
+
+[ext_resource type="Script" path="res://scripts/WiringWorkbench.gd" id="1_wiring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/workbench/workbench_mat.png" id="2_mat"]
+
+[node name="WiringWorkbench" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wiring")
+
+[node name="BackgroundMat" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_mat")
+expand_mode = 1
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 35.0
+offset_right = 440.0
+offset_bottom = 60.0
+text = "MEJA KERJA WIRING KONEKTOR RJ-45 (CAT5e / CAT6)"
+
+[node name="PinSlotsContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 220.0
+offset_right = 520.0
+offset_bottom = 280.0
+theme_override_constants/separation = 10
+
+[node name="Slot1" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot2" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot3" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot4" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot5" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot6" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot7" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="Slot8" type="Panel" parent="PinSlotsContainer"]
+custom_minimum_size = Vector2(40, 60)
+layout_mode = 2
+
+[node name="StatusPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 295.0
+offset_right = 600.0
+offset_bottom = 340.0
+
+[node name="StatusLabel" type="Label" parent="StatusPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Status: Pasang 8 kawat tembaga sesuai standar EIA/TIA-568A atau EIA/TIA-568B"
+vertical_alignment = 1

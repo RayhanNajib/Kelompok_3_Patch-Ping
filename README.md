@@ -41,12 +41,9 @@ Patch_And_Ping_Game/
 ├── workspace_luigy_art/              # Workspace khusus Luigy Liem (Art & UI)
 ├── workspace_faizun_audio_qa/        # Workspace khusus M. Faizun Ni'am (Audio & QA)
 ├── build/web/                        # Target export build HTML5
-└── docs/                             # Dokumen resmi proyek
-    ├── GDD.md                        # Game Design Document lengkap
-    ├── POSTER_SPEC_A4.md             # Spesifikasi poster A4 gaya Steam Store
-    ├── TRELLO_GITHUB_WORKFLOW.md     # Alur Trello (Dosen+Asprak) & GitHub Private
-    ├── ALPHA_TEST_FORM.md            # Instrumen uji coba alpha kelompok lain
-    └── PEER_REVIEW_FORM.md           # Lembar penilaian rekan sejawat internal
+└── docs/                             # Dokumen arsitektur dan panduan desain
+    ├── GAMBARAN_DAN_STRUKTUR_GAME.md # Gambaran kasar dan struktur direktori game
+    └── PANDUAN_DESAIN_UI_FAIZUN.md   # Spesifikasi visual, palet warna, dan panduan aset UI
 ```
 
 ---
