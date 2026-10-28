@@ -1,5 +1,5 @@
 # ATURAN ISOLASI ASET GENERATOR AI (RAW AI ASSETS)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 
 Sesuai instruksi baku penugasan dan standar profesional software engineering, **DILARANG KERAS MENCAMPURKAN ASET MENTAH HASIL GENERATE AI / PYTHON SCRIPT KE DALAM FOLDER ASET UTAMA ENGINE (`assets/`)**.
 

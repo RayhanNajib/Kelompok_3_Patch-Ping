@@ -1,5 +1,5 @@
 # WORKSPACE AUDIO & QA (M. FAIZUN NI'AM)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 > **Penanggung Jawab**: M. Faizun Ni'am (NIM: 240533600539) — Audio Composer, Level Designer & QA Lead  
 
 Selamat datang di ruang kerja Audio & QA! Folder ini adalah sentral kerja Faizun untuk memproduksi aset suara, merancang skenario tiket masalah tiap level, serta mengawal pengujian kualitas (Quality Assurance) game.

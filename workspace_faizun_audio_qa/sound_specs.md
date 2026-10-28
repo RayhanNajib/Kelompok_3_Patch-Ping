@@ -1,5 +1,5 @@
 # SPESIFIKASI DAFTAR AUDIO (BGM & SFX)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 
 Daftar aset audio yang wajib disiapkan Faizun untuk memberikan feedback pendengaran (*auditory feedback*) yang memuaskan dan realistis:
 

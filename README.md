@@ -1,4 +1,4 @@
-# Patch & Ping: LAN Operations
+# Patch & Ping
 > **Simulator Pengkabelan Terstruktur TIA/EIA-568 & Diagnostik ICMP**  
 > Proyek Tugas Akhir Pengembangan Perangkat Lunak Gim (PPLG) — S1 Pendidikan Teknik Informatika FT Universitas Negeri Malang  
 

@@ -1,5 +1,5 @@
 # GAME DESIGN DOCUMENT (GDD)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 > **Sub-Materi Kurikulum**: Media Transmisi Fisik dan Pengujian Konektivitas Jaringan Lokal (ICMP)  
 > **Target Engine**: Godot Engine 4.x (Target Build Utama: Web HTML5 Export)  
 > **Dokumen Rujukan**: Spesifikasi Proyek Akhir PPLG (10-Spesifikasi Proyek Akhir PPLG.pdf)  
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary & Identitas Game
 
-- **Judul Game**: *Patch & Ping: LAN Operations*
+- **Judul Game**: *Patch & Ping*
 - **Sub-Judul**: *Simulator Pengkabelan Terstruktur TIA/EIA-568 & Diagnostik ICMP*
 - **Genre**: *Technical Simulation / Puzzle RPG Mini-game* (Dilarang keras: Visual Novel & Endless Runner).
 - **Target Platform**: Web Browser (HTML5 WebGL 2.0 via Godot 4 Web Export) & Standalone PC (Windows x64).

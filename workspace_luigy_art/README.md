@@ -1,5 +1,5 @@
 # WORKSPACE ART & UI (LUIGY LIEM)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 > **Penanggung Jawab**: Luigy Liem (NIM: 240533600468) — Lead 2D Pixel Artist & UI/UX Designer  
 
 Selamat datang di ruang kerja Art & UI! Folder ini adalah tempat khusus Luigy menyiapkan, mendesain, dan mereview aset grafis sebelum diintegrasikan Rayhan ke dalam engine Godot 4.

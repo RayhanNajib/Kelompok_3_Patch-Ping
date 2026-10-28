@@ -1,5 +1,5 @@
 # ALUR KERJA KOLABORASI (TRELLO & GITHUB PRIVATE)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 
 Dokumen ini mengatur alur koordinasi tim pengembang dan pembagian akses sesuai instruksi penugasan Tugas Akhir PPLG.
 

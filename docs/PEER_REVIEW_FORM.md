@@ -1,5 +1,5 @@
 # FORMULIR PENILAIAN REKAN SEJAWAT (PEER REVIEW INTERNAL)
-# Tim Pengembang: Patch & Ping: LAN Operations
+# Tim Pengembang: Patch & Ping
 > **Tujuan**: Penilaian kontribusi dan kinerja kerja sama antar-anggota tim pengembang secara adil, objektif, dan konfidensial untuk pemenuhan berkas evaluasi Tugas Akhir PPLG.  
 > **Skala Nilai**: 1 (Sangat Rendah) hingga 5 (Sangat Tinggi).
 

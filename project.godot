@@ -6,7 +6,7 @@ config_version=5
 
 [application]
 
-config/name="Patch & Ping: LAN Operations"
+config/name="Patch & Ping"
 config/description="Simulator Pengkabelan Terstruktur TIA/EIA-568 & Diagnostik ICMP"
 config/version="1.0.0"
 run/main_scene="res://src/scenes/main_menu/splash_screen.tscn"

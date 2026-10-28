@@ -1,5 +1,5 @@
 # PANDUAN PALET WARNA & SPESIFIKASI DIMENSI SPRITE
-# Patch & Ping: LAN Operations
+# Patch & Ping
 
 Agar gaya visual game konsisten antara overworld dan zoom workbench, gunakan patokan palet dan dimensi di bawah ini.
 

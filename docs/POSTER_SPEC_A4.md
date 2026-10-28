@@ -1,5 +1,5 @@
 # RANCANGAN POSTER GAME (FORMAT A4 STEAM-STYLE)
-# Patch & Ping: LAN Operations
+# Patch & Ping
 > **Format**: A4 Portrait (210 × 297 mm, 300 DPI = 2480 × 3508 px)  
 > **Tema Desain**: Steam Store Page & Dark Cyber-Industrial Aesthetic  
 > **Tujuan**: Memenuhi luaran wajib poster promosi Tugas Akhir PPLG  
@@ -11,7 +11,7 @@
 ```
 +-------------------------------------------------------------------------+
 | [A. HEADER BANNER]                                                      |
-| - Logo Game: PATCH & PING: LAN OPERATIONS (Pixel Typography)            |
+| - Logo Game: PATCH & PING (Pixel Typography)            |
 | - Tagline: "The Ultimate Structured Cabling & ICMP Diagnostics Sim"     |
 | - Badges: [GODOT 4] [WEB HTML5] [SINGLE PLAYER] [PIXEL ART 2D]          |
 +-------------------------------------------------------------------------+
