@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://b0patchsplash01"]
+[gd_scene load_steps=4 format=3 uid="uid://b0patchsplash01"]
 
 [ext_resource type="Script" path="res://src/scenes/main_menu/splash_screen.gd" id="1_splash"]
+[ext_resource type="FontFile" uid="uid://cuqil7x2vxi82" path="res://assets/fonts/Kenney Future.ttf" id="2_font_title"]
+[ext_resource type="FontFile" uid="uid://b6tj4v3wwaq6y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="3_font_sub"]
 
 [node name="SplashScreen" type="Control"]
 layout_mode = 3
@@ -18,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.101961, 0.117647, 0.160784, 1)
+color = Color(0.02, 0.04, 0.08, 1)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -27,21 +29,31 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
+offset_left = -380.0
 offset_top = -80.0
-offset_right = 300.0
+offset_right = 380.0
 offset_bottom = 80.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="VBoxContainer"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font_title")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 text = "PATCH & PING: LAN OPERATIONS"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="VBoxContainer"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font_sub")
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.8, 0, 1)
 text = "PPLG 2026 - KELOMPOK 3 - PTI B"
 horizontal_alignment = 1
 

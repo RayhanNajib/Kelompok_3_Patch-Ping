@@ -1,8 +1,8 @@
 [gd_scene load_steps=22 format=3 uid="uid://c6s789ab12cd"]
 
 [ext_resource type="Script" path="res://src/scenes/main_menu/main_menu.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://daknkaaf1fwy8" path="res://assets/fonts/consola.ttf" id="2_font_regular"]
-[ext_resource type="FontFile" uid="uid://ctghsa5cnyn47" path="res://assets/fonts/consolab.ttf" id="3_font_bold"]
+[ext_resource type="FontFile" uid="uid://b6tj4v3wwaq6y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_font_regular"]
+[ext_resource type="FontFile" uid="uid://cuqil7x2vxi82" path="res://assets/fonts/Kenney Future.ttf" id="3_font_bold"]
 [ext_resource type="Texture2D" uid="uid://dnrkub41mgxqs" path="res://assets/sprites/ui/menu_revamp_bg.png" id="4_bg"]
 [ext_resource type="Texture2D" uid="uid://c7fe3ekv804w2" path="res://assets/sprites/ui/game_title_emblem.png" id="5_title_emblem"]
 [ext_resource type="Texture2D" uid="uid://bysurls6omcbb" path="res://assets/sprites/ui/btn_tactical_normal.png" id="6_btn_normal"]
