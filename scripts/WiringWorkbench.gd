@@ -12,6 +12,18 @@ const T568B: Array[String] = [
 	"white_blue", "green", "white_brown", "brown"
 ]
 
+const COLOR_MAP: Dictionary = {
+	"white_green": Color(0.85, 0.95, 0.85),
+	"green": Color(0.18, 0.5, 0.2),
+	"white_orange": Color(1.0, 0.9, 0.8),
+	"orange": Color(0.95, 0.45, 0.0),
+	"white_blue": Color(0.85, 0.92, 1.0),
+	"blue": Color(0.1, 0.4, 0.75),
+	"white_brown": Color(0.95, 0.9, 0.85),
+	"brown": Color(0.45, 0.3, 0.25),
+	"": Color(0.2, 0.25, 0.3)
+}
+
 # State Workbench
 var current_slots: Array = ["", "", "", "", "", "", "", ""]
 var is_crimped: bool = false
@@ -23,6 +35,109 @@ signal crimp_completed(success: bool)
 
 func _ready() -> void:
 	print("[WiringWorkbench] Inisialisasi meja kerja wiring RJ-45.")
+	_setup_ui_connections()
+	_update_slot_display()
+
+func _setup_ui_connections() -> void:
+	if has_node("BtnBack"):
+		get_node("BtnBack").pressed.connect(_on_btn_back_pressed)
+	if has_node("BtnPresetA"):
+		get_node("BtnPresetA").pressed.connect(_on_btn_preset_a_pressed)
+	if has_node("BtnPresetB"):
+		get_node("BtnPresetB").pressed.connect(_on_btn_preset_b_pressed)
+	if has_node("BtnCrimp"):
+		get_node("BtnCrimp").pressed.connect(_on_btn_crimp_pressed)
+	if has_node("BtnTest"):
+		get_node("BtnTest").pressed.connect(_on_btn_test_pressed)
+	if has_node("BtnReset"):
+		get_node("BtnReset").pressed.connect(_on_btn_reset_pressed)
+
+func _on_btn_back_pressed() -> void:
+	_play_sfx("SFXClick")
+	print("[WiringWorkbench] Kembali ke Menu Utama...")
+	get_tree().change_scene_to_file("res://src/scenes/main_menu/main_menu.tscn")
+
+func _on_btn_preset_a_pressed() -> void:
+	_play_sfx("SFXClick")
+	for i in range(8):
+		current_slots[i] = T568A[i]
+	is_crimped = false
+	_set_status("Preset Standar EIA/TIA-568A dimuat ke dalam 8 pin. Siap untuk dicrimp.")
+	_update_slot_display()
+
+func _on_btn_preset_b_pressed() -> void:
+	_play_sfx("SFXClick")
+	for i in range(8):
+		current_slots[i] = T568B[i]
+	is_crimped = false
+	_set_status("Preset Standar EIA/TIA-568B dimuat ke dalam 8 pin (Standar Lab). Siap untuk dicrimp.")
+	_update_slot_display()
+
+func _on_btn_crimp_pressed() -> void:
+	var validation = validate_end(current_slots)
+	if not validation["is_complete"]:
+		_play_sfx("SFXTestFail")
+		_set_status("Gagal Crimp: Masih ada pin yang kosong! Lengkapi 8 kawat tembaga terlebih dahulu.")
+		return
+	is_crimped = true
+	_play_sfx("SFXCrimp")
+	_set_status("Konektor RJ-45 Berhasil Dicrimp! Pin tembaga terkunci permanen pada jaket kabel.")
+	crimp_completed.emit(true)
+
+func _on_btn_test_pressed() -> void:
+	if not is_crimped:
+		_play_sfx("SFXTestFail")
+		_set_status("Peringatan Pengujian: Kabel belum dicrimp! Lakukan crimp konektor sebelum uji tester.")
+		return
+		
+	var validation = validate_end(current_slots)
+	pinout_tested.emit(validation)
+	
+	if validation["is_valid"]:
+		_play_sfx("SFXTestPass")
+		var report = "HASIL UJI TESTER [LULUS / PASS]:\n"
+		report += "- Standar Terdeteksi: " + validation["standard"] + "\n"
+		report += "- Integritas Sinyal: " + str(validation["signal_integrity"]) + "% (Optimal 1000BASE-T Gigabit)\n"
+		report += "- Crosstalk NEXT/FEXT: " + str(validation["crosstalk_noise"]) + " dB (Memenuhi Syarat Cat6)\n"
+		report += "- Status Koneksi: Siap disambungkan ke Switch Hub atau PC Workstation!"
+		_set_status(report)
+	else:
+		_play_sfx("SFXTestFail")
+		var err_str = ", ".join(validation["errors"])
+		_set_status("HASIL UJI TESTER [GAGAL / FAIL]:\n" + err_str)
+
+func _on_btn_reset_pressed() -> void:
+	_play_sfx("SFXCut")
+	clear_slots()
+	_set_status("Kabel dipotong dan direset. Meja kerja siap untuk wiring baru.")
+	_update_slot_display()
+
+func _set_status(text: String) -> void:
+	if has_node("StatusPanel/StatusLabel"):
+		var lbl = get_node("StatusPanel/StatusLabel") as Label
+		lbl.text = text
+
+func _update_slot_display() -> void:
+	if not has_node("PinSlotsContainer"):
+		return
+	var container = get_node("PinSlotsContainer")
+	for i in range(8):
+		var slot_node = container.get_node_or_null("Slot" + str(i + 1))
+		if slot_node:
+			var w_name = current_slots[i]
+			var col = COLOR_MAP.get(w_name, Color(0.2, 0.25, 0.3))
+			slot_node.self_modulate = col
+			var lbl = slot_node.get_node_or_null("Label")
+			if lbl:
+				lbl.text = str(i + 1) + "\n" + (w_name.replace("white_", "W-").substr(0, 4).to_upper() if w_name != "" else "-")
+
+func _play_sfx(node_name: String) -> void:
+	if not is_inside_tree():
+		return
+	if has_node(node_name):
+		var p = get_node(node_name) as AudioStreamPlayer
+		if p and p.stream:
+			p.play()
 
 func set_pin_slot(slot_idx: int, wire_name: String) -> bool:
 	if slot_idx < 0 or slot_idx >= 8:

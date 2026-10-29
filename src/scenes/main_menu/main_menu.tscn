@@ -1,0 +1,296 @@
+[gd_scene load_steps=8 format=3 uid="uid://df6mainmenu01"]
+
+[ext_resource type="Script" path="res://src/scenes/main_menu/main_menu.gd" id="1_mainmenu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/menu_background.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/game_logo.png" id="3_logo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/pinout_reference_chart.png" id="4_chart"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/bgm_lab_ambient.wav" id="5_bgm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_button_hover.wav" id="6_hover"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sfx_button_click.wav" id="7_click"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mainmenu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_bgm")
+volume_db = -6.0
+autoplay = true
+
+[node name="SFXHover" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_hover")
+volume_db = -4.0
+
+[node name="SFXClick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_click")
+volume_db = -2.0
+
+[node name="LogoRect" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 320.0
+offset_top = 22.0
+offset_right = 960.0
+offset_bottom = 202.0
+texture = ExtResource("3_logo")
+expand_mode = 1
+
+[node name="SubtitleLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 212.0
+offset_right = 1080.0
+offset_bottom = 240.0
+theme_override_colors/font_color = Color(0, 0.898039, 1, 1)
+text = "STANDAR TIA/EIA-568A & TIA/EIA-568B // SIMULATOR TEKNISI JARINGAN (SMK PPLG)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MenuContainer" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 260.0
+offset_right = 840.0
+offset_bottom = 630.0
+theme_override_constants/separation = 12
+
+[node name="ButtonStart" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "[1] MULAI SHIFT // SIMULASI JARINGAN"
+
+[node name="ButtonWorkbench" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "[2] MEJA KERJA WIRING RJ-45"
+
+[node name="ButtonManual" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "[3] STANDAR PENGKABELAN (MANUAL)"
+
+[node name="ButtonSettings" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "[4] PENGATURAN SUARA"
+
+[node name="ButtonCredits" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "[5] TENTANG & TIM PENGEMBANG"
+
+[node name="ButtonQuit" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "[6] KELUAR KE DESKTOP"
+
+[node name="FooterPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_top = 685.0
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="FooterLabel" type="Label" parent="FooterPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0.9, 0.7, 1)
+text = "  NOC LINK: ACTIVE // HOST: 192.168.1.100 // GODOT ENGINE 4.7 // KELOMPOK 3 PPLG"
+vertical_alignment = 1
+
+[node name="ModalManual" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalManual"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.09, 0.88)
+
+[node name="ChartTexture" type="TextureRect" parent="ModalManual"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 60.0
+offset_right = 1120.0
+offset_bottom = 600.0
+texture = ExtResource("4_chart")
+expand_mode = 1
+
+[node name="BtnCloseManual" type="Button" parent="ModalManual"]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 620.0
+offset_right = 740.0
+offset_bottom = 665.0
+text = "TUTUP MANUAL"
+
+[node name="ModalSettings" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalSettings"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.09, 0.88)
+
+[node name="SettingsPanel" type="Panel" parent="ModalSettings"]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 160.0
+offset_right = 890.0
+offset_bottom = 540.0
+
+[node name="Title" type="Label" parent="ModalSettings/SettingsPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 480.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0, 0.898039, 1, 1)
+text = "PENGATURAN SISTEM & AUDIO"
+horizontal_alignment = 1
+
+[node name="VBox" type="VBoxContainer" parent="ModalSettings/SettingsPanel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 70.0
+offset_right = 460.0
+offset_bottom = 280.0
+theme_override_constants/separation = 20
+
+[node name="BgmContainer" type="HBoxContainer" parent="ModalSettings/SettingsPanel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ModalSettings/SettingsPanel/VBox/BgmContainer"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Volume Musik BGM:"
+
+[node name="SliderBGM" type="HSlider" parent="ModalSettings/SettingsPanel/VBox/BgmContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 75.0
+
+[node name="SfxContainer" type="HBoxContainer" parent="ModalSettings/SettingsPanel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="ModalSettings/SettingsPanel/VBox/SfxContainer"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Volume SFX:"
+
+[node name="SliderSFX" type="HSlider" parent="ModalSettings/SettingsPanel/VBox/SfxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 85.0
+
+[node name="CheckFullscreen" type="CheckBox" parent="ModalSettings/SettingsPanel/VBox"]
+layout_mode = 2
+text = "Mode Layar Penuh (Fullscreen)"
+
+[node name="BtnCloseSettings" type="Button" parent="ModalSettings/SettingsPanel"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 310.0
+offset_right = 340.0
+offset_bottom = 355.0
+text = "SIMPAN & TUTUP"
+
+[node name="ModalCredits" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="ModalCredits"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.09, 0.88)
+
+[node name="CreditsPanel" type="Panel" parent="ModalCredits"]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 120.0
+offset_right = 940.0
+offset_bottom = 580.0
+
+[node name="Title" type="Label" parent="ModalCredits/CreditsPanel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 580.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0, 0.898039, 1, 1)
+text = "PROYEK AKHIR WORKSHOP PENGEMBANGAN GIM PPLG"
+horizontal_alignment = 1
+
+[node name="Content" type="Label" parent="ModalCredits/CreditsPanel"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 65.0
+offset_right = 570.0
+offset_bottom = 370.0
+text = "Judul Gim: Patch & Ping: LAN Operations
+Kurikulum: SMK PPLG (Media Transmisi Fisik & Konektivitas)
+Standar: TIA/EIA-568A, TIA/EIA-568B, IEEE 802.3
+
+TIM KELOMPOK 3:
+1. Muhammad Rayhan Najib (FilesXins) - Lead Programmer & Architecture
+2. Faizun - UI/UX Designer & Audio QA Specialist
+3. Luigy - 2D Technical Artist & Environmental Design
+
+Engine: Godot Engine 4.7.2 (GL Compatibility)
+Bahasa: GDScript 2.0 (Type-Safe & Scalable)"
+autowrap_mode = 2
+
+[node name="BtnCloseCredits" type="Button" parent="ModalCredits/CreditsPanel"]
+layout_mode = 0
+offset_left = 210.0
+offset_top = 395.0
+offset_right = 390.0
+offset_bottom = 440.0
+text = "TUTUP KREDIT"
