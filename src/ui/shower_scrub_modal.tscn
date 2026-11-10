@@ -1,0 +1,220 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/ui/shower_scrub_modal.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silver.ttf" id="2_font_silver"]
+[ext_resource type="FontFile" path="res://assets/fonts/Kenney Future.ttf" id="3_font_header"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="4_font_mono"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_btn_normal.tres" id="5_btn_n"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_btn_hover.tres" id="6_btn_h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/mc_shower_sheet.png" id="7_mc_shower"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/icon_soap.png" id="8_soap"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.11, 0.12, 0.14, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.294, 0.322, 0.361, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.75)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_scrub"]
+bg_color = Color(0.15, 0.165, 0.19, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.28, 0.32, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.08, 0.09, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.24, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fg"]
+bg_color = Color(1, 0.69, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="ShowerScrubModal" type="CanvasLayer"]
+layer = 115
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.8)
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+custom_minimum_size = Vector2(800, 580)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -290.0
+offset_right = 400.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="VBoxMain" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="VBoxContainer" parent="Root/Panel/VBoxMain"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Root/Panel/VBoxMain/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.2, 1)
+theme_override_fonts/font = ExtResource("3_font_header")
+theme_override_font_sizes/font_size = 18
+text = "KAMAR MANDI // GOSOK SABUN ANTISEPTIK"
+horizontal_alignment = 1
+
+[node name="SubTitle" type="Label" parent="Root/Panel/VBoxMain/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.82, 0.88, 0.9)
+theme_override_fonts/font = ExtResource("2_font_silver")
+theme_override_font_sizes/font_size = 20
+text = "Klik & tahan sabun lalu usap ke badan Rian hingga bersih & segar 100%"
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="Root/Panel/VBoxMain"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="ScrubArea" type="Panel" parent="Root/Panel/VBoxMain/HBox"]
+custom_minimum_size = Vector2(520, 340)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_scrub")
+
+[node name="MCAvatarRect" type="TextureRect" parent="Root/Panel/VBoxMain/HBox/ScrubArea"]
+custom_minimum_size = Vector2(160, 240)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -120.0
+offset_right = 80.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(80, 120)
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BubbleContainer" type="Control" parent="Root/Panel/VBoxMain/HBox/ScrubArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SoapRect" type="TextureRect" parent="Root/Panel/VBoxMain/HBox/ScrubArea"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 0
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 112.0
+offset_bottom = 112.0
+texture = ExtResource("8_soap")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="BottomArea" type="VBoxContainer" parent="Root/Panel/VBoxMain"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 10
+
+[node name="HBoxBar" type="HBoxContainer" parent="Root/Panel/VBoxMain/BottomArea"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BarLabel" type="Label" parent="Root/Panel/VBoxMain/BottomArea/HBoxBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font_silver")
+theme_override_font_sizes/font_size = 22
+text = "LEVEL KEBERSIHAN:"
+
+[node name="CleanlinessBar" type="ProgressBar" parent="Root/Panel/VBoxMain/BottomArea/HBoxBar"]
+custom_minimum_size = Vector2(420, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fg")
+show_percentage = false
+
+[node name="PercentLabel" type="Label" parent="Root/Panel/VBoxMain/BottomArea/HBoxBar"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.4, 1)
+theme_override_fonts/font = ExtResource("2_font_silver")
+theme_override_font_sizes/font_size = 22
+text = "0%"
+
+[node name="HintLabel" type="Label" parent="Root/Panel/VBoxMain/BottomArea"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font_silver")
+theme_override_font_sizes/font_size = 20
+text = "Gerakkan sabun ke seluruh tubuh Rian..."
+horizontal_alignment = 1
+
+[node name="BtnFinish" type="Button" parent="Root/Panel/VBoxMain/BottomArea"]
+custom_minimum_size = Vector2(280, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.85, 0.2, 1)
+theme_override_fonts/font = ExtResource("3_font_header")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = ExtResource("5_btn_n")
+theme_override_styles/hover = ExtResource("6_btn_h")
+text = "SELESAI MANDI (KELUAR)"

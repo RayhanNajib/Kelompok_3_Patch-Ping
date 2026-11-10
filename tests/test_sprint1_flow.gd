@@ -17,14 +17,14 @@ func _init() -> void:
 	else:
 		printerr("[FAIL 1/6] Gagal memuat Scene Main Menu!")
 
-	# Test 2: Verifikasi Instansiasi Main Menu
+	# Test 2: Verifikasi Instansiasi Main Menu & 4 Tombol Sasis Konsol
 	total_tests += 1
 	var menu_inst = menu_res.instantiate()
-	if menu_inst != null and menu_inst.has_node("MenuContainer/ButtonWorkbench"):
-		print("[PASS 2/6] Hierarki UI Main Menu valid, tombol Workbench tersedia.")
+	if menu_inst != null and menu_inst.has_node("MenuContainer/ButtonStart") and menu_inst.has_node("MenuContainer/ButtonSettings") and menu_inst.has_node("MenuContainer/ButtonCredits") and menu_inst.has_node("MenuContainer/ButtonQuit"):
+		print("[PASS 2/6] Hierarki UI Main Menu valid, 4 Tombol Sasis Konsol tersedia.")
 		passed_tests += 1
 	else:
-		printerr("[FAIL 2/6] Tombol Workbench tidak ditemukan di Main Menu!")
+		printerr("[FAIL 2/6] 4 Tombol Sasis Konsol tidak ditemukan lengkap di Main Menu!")
 	menu_inst.free()
 
 	# Test 3: Verifikasi File Wiring Workbench Scene

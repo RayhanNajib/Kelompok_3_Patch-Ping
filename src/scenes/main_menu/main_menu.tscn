@@ -1,75 +1,164 @@
-[gd_scene load_steps=22 format=3 uid="uid://c6s789ab12cd"]
+[gd_scene format=3 uid="uid://b8v6s8qyhx2q1"]
 
-[ext_resource type="Script" path="res://src/scenes/main_menu/main_menu.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://b6tj4v3wwaq6y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_font_regular"]
-[ext_resource type="FontFile" uid="uid://cuqil7x2vxi82" path="res://assets/fonts/Kenney Future.ttf" id="3_font_bold"]
-[ext_resource type="Texture2D" uid="uid://dnrkub41mgxqs" path="res://assets/sprites/ui/menu_revamp_bg.png" id="4_bg"]
+[ext_resource type="Texture2D" uid="uid://cxa80ebfykpkk" path="res://assets/sprites/ui/menu_c1_workbench_bg.png" id="1_workbench_bg"]
+[ext_resource type="FontFile" uid="uid://dg8yeqh0j2v0m" path="res://assets/fonts/Silver.ttf" id="2_font_regular"]
+[ext_resource type="FontFile" uid="uid://dg8yeqh0j2v0m" path="res://assets/fonts/Silver.ttf" id="3_font_bold"]
+[ext_resource type="Texture2D" uid="uid://clx7oi4ykcv0h" path="res://assets/sprites/ui/btn_slate_normal.png" id="4_btn_norm"]
 [ext_resource type="Texture2D" uid="uid://c7fe3ekv804w2" path="res://assets/sprites/ui/game_title_emblem.png" id="5_title_emblem"]
-[ext_resource type="Texture2D" uid="uid://bysurls6omcbb" path="res://assets/sprites/ui/btn_tactical_normal.png" id="6_btn_normal"]
-[ext_resource type="Texture2D" uid="uid://diictfouvhowv" path="res://assets/sprites/ui/btn_tactical_hover.png" id="7_btn_hover"]
-[ext_resource type="Texture2D" uid="uid://cjff4gehy366e" path="res://assets/sprites/ui/btn_tactical_pressed.png" id="8_btn_pressed"]
-[ext_resource type="Texture2D" uid="uid://c5ybcx6t0ghgk" path="res://assets/sprites/ui/btn_tactical_focus.png" id="9_btn_focus"]
-[ext_resource type="Texture2D" uid="uid://cd4irxwkfbrm6" path="res://assets/sprites/ui/crt_monitor_frame.png" id="10_crt_frame"]
-[ext_resource type="Texture2D" uid="uid://c024ia4i17egr" path="res://assets/sprites/ui/rj45_schematic_blueprint.png" id="11_rj45_schematic"]
-[ext_resource type="Texture2D" uid="uid://bjccsj3jmhf88" path="res://assets/sprites/ui/network_topology_map.png" id="12_topology_map"]
-[ext_resource type="AudioStream" uid="uid://fgpr2owfk4ep" path="res://assets/audio/bgm/bgm_lab_ambient.wav" id="13_bgm"]
-[ext_resource type="AudioStream" uid="uid://cx7fr8qu2xx13" path="res://assets/audio/sfx/sfx_button_hover.wav" id="14_sfx_hover"]
-[ext_resource type="AudioStream" uid="uid://mvbcwihc75yb" path="res://assets/audio/sfx/sfx_button_click.wav" id="15_sfx_click"]
+[ext_resource type="Texture2D" uid="uid://v6mkgr1q3nre" path="res://assets/sprites/ui/btn_slate_hover.png" id="6_btn_hov"]
+[ext_resource type="Texture2D" uid="uid://ce4jf2tww07jw" path="res://assets/sprites/ui/btn_slate_pressed.png" id="7_btn_press"]
+[ext_resource type="Texture2D" uid="uid://v6mkgr1q3nre" path="res://assets/sprites/ui/btn_slate_hover.png" id="8_btn_foc"]
+[ext_resource type="Texture2D" uid="uid://byth3uf3v4s3n" path="res://assets/sprites/ui/panel_tactical_cyber.png" id="9_panel_cyber"]
+[ext_resource type="Texture2D" uid="uid://ic6i7sdj50pg" path="res://assets/sprites/ui/game_logo_crt.png" id="10_game_logo"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_monitor.gdshader" id="11_shader_crt"]
+[ext_resource type="AudioStream" uid="uid://cx7fr8qu2xx13" path="res://assets/audio/sfx/sfx_button_hover.wav" id="12_sfx_hover"]
+[ext_resource type="AudioStream" uid="uid://mvbcwihc75yb" path="res://assets/audio/sfx/sfx_button_click.wav" id="13_sfx_click"]
+[ext_resource type="AudioStream" uid="uid://cda3es06w3jni" path="res://assets/audio/bgm/bgm_menu.ogg" id="14_bgm"]
+[ext_resource type="Script" path="res://src/scenes/main_menu/main_menu.gd" id="15_script"]
+[ext_resource type="Texture2D" uid="uid://4qf3b544xmje" path="res://assets/sprites/ui/panel_slate_bezel.png" id="16_panel_slate"]
+[ext_resource type="Texture2D" uid="uid://k5tuiqdnjn7s" path="res://assets/sprites/ui/slider_grabber.png" id="17_slider_grabber"]
+[ext_resource type="Texture2D" uid="uid://3cdt3twt82er" path="res://assets/sprites/ui/slider_grabber_hl.png" id="18_slider_grabber_hl"]
+[ext_resource type="Texture2D" uid="uid://csmqldjdj8aij" path="res://assets/sprites/ui/credits/photo_tech_rayhan.png" id="19_photo_rayhan"]
+[ext_resource type="Texture2D" uid="uid://1kgo5mqkrm3v" path="res://assets/sprites/ui/credits/photo_tech_luigy.png" id="20_photo_luigy"]
+[ext_resource type="Texture2D" uid="uid://cdv0o1qsady5c" path="res://assets/sprites/ui/credits/photo_tech_faizun.png" id="21_photo_faizun"]
+[ext_resource type="Texture2D" uid="uid://cr62l8yyolw4n" path="res://assets/sprites/ui/credits/stamp_verified.png" id="22_stamp_verified"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_dark"]
-bg_color = Color(0.0470588, 0.0705882, 0.109804, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.258824, 0.478431, 0.580392, 0.6)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_norm"]
+texture = ExtResource("4_btn_norm")
+texture_margin_left = 18.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hov"]
+texture = ExtResource("6_btn_hov")
+texture_margin_left = 18.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_press"]
+texture = ExtResource("7_btn_press")
+texture_margin_left = 18.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_foc"]
+texture = ExtResource("8_btn_foc")
+texture_margin_left = 18.0
+texture_margin_top = 8.0
+texture_margin_right = 24.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_cyber"]
+texture = ExtResource("9_panel_cyber")
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_slate"]
+texture = ExtResource("16_panel_slate")
+texture_margin_left = 12.0
+texture_margin_top = 16.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.07, 0.08, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.29, 0.36, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.84, 0.65, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill_hl"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.8, 0.25, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="Theme" id="Theme_slider"]
+HSlider/icons/grabber = ExtResource("17_slider_grabber")
+HSlider/icons/grabber_disabled = ExtResource("17_slider_grabber")
+HSlider/icons/grabber_highlight = ExtResource("18_slider_grabber_hl")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hl")
+HSlider/styles/slider = SubResource("StyleBoxFlat_slider_track")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dossier_card"]
+bg_color = Color(0.08, 0.09, 0.11, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.25, 0.31, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_norm"]
-texture = ExtResource("6_btn_normal")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_hov"]
-texture = ExtResource("7_btn_hover")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_press"]
-texture = ExtResource("8_btn_pressed")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_btn_foc"]
-texture = ExtResource("9_btn_focus")
-texture_margin_left = 6.0
-texture_margin_top = 6.0
-texture_margin_right = 6.0
-texture_margin_bottom = 6.0
-
-[sub_resource type="Theme" id="Theme_tactical"]
+[sub_resource type="Theme" id="Theme_menu"]
 default_font = ExtResource("2_font_regular")
-default_font_size = 14
-Button/colors/font_color = Color(0.92, 0.95, 0.98, 1)
-Button/colors/font_focus_color = Color(1, 0.85, 0.3, 1)
-Button/colors/font_hover_color = Color(1, 0.88, 0.35, 1)
-Button/colors/font_pressed_color = Color(0.2, 0.9, 0.95, 1)
-Button/fonts/font = ExtResource("3_font_bold")
-Button/font_sizes/font_size = 14
+default_font_size = 24
+Button/colors/font_color = Color(0.86, 0.88, 0.9, 1)
+Button/colors/font_focus_color = Color(1, 0.85, 0.45, 1)
+Button/colors/font_hover_color = Color(1, 0.85, 0.45, 1)
+Button/colors/font_pressed_color = Color(0.7, 0.72, 0.75, 1)
+Button/fonts/font = ExtResource("2_font_regular")
+Button/font_sizes/font_size = 28
 Button/styles/disabled = SubResource("StyleBoxTexture_btn_norm")
 Button/styles/focus = SubResource("StyleBoxTexture_btn_foc")
 Button/styles/hover = SubResource("StyleBoxTexture_btn_hov")
 Button/styles/normal = SubResource("StyleBoxTexture_btn_norm")
 Button/styles/pressed = SubResource("StyleBoxTexture_btn_press")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("11_shader_crt")
+shader_parameter/curvature = 0.03
+shader_parameter/vignette_strength = 0.85
+shader_parameter/scanline_count = 240.0
+shader_parameter/scanline_intensity = 0.18
+shader_parameter/phosphor_glow = 0.12
+shader_parameter/flicker_speed = 18.0
+shader_parameter/flicker_strength = 0.015
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+colors = PackedColorArray(1, 0.85, 0.45, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.9, 0.9)
+
+[sub_resource type="Curve" id="Curve_steam"]
+_data = [Vector2(0, 0.2), 0.0, 1.2, 0, 0, Vector2(0.5, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.8, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_steam"]
+colors = PackedColorArray(0.9, 0.92, 0.95, 0.35, 0.8, 0.85, 0.9, 0)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -78,8 +167,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("Theme_tactical")
-script = ExtResource("1_script")
+theme = SubResource("Theme_menu")
+script = ExtResource("15_script")
 
 [node name="BackgroundTexture" type="TextureRect" parent="."]
 layout_mode = 1
@@ -88,199 +177,76 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("4_bg")
+texture = ExtResource("1_workbench_bg")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="VignetteOverlay" type="ColorRect" parent="."]
+
+[node name="WorkspaceDeck" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-color = Color(0.027451, 0.0431373, 0.0784314, 0.5)
 
-[node name="TopBar" type="Panel" parent="."]
+[node name="DeckBackground" type="TextureRect" parent="WorkspaceDeck"]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_bottom = 54.0
+anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
-
-[node name="LeftBrand" type="HBoxContainer" parent="TopBar"]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 18.0
-offset_top = -20.0
-offset_right = 450.0
-offset_bottom = 20.0
 grow_vertical = 2
-theme_override_constants/separation = 12
-
-[node name="TitleTexture" type="TextureRect" parent="TopBar/LeftBrand"]
-custom_minimum_size = Vector2(160, 40)
-layout_mode = 2
-texture = ExtResource("5_title_emblem")
+texture = ExtResource("1_workbench_bg")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
-[node name="TerminalID" type="Label" parent="TopBar/LeftBrand"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 13
-text = "// NODE: LAB-PPLG-03 [SECURE]
-// ENVR: GODOT 4.7.2 LTS"
+[node name="LampGlow" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 700.0
+offset_bottom = 700.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_glow")
+expand_mode = 1
 
-[node name="CenterBadge" type="Label" parent="TopBar"]
+[node name="CoffeeSteamParticles" type="CPUParticles2D" parent="."]
+position = Vector2(472, 820)
+amount = 18
+lifetime = 2.4
+preprocess = 1.5
+direction = Vector2(0.2, -1)
+spread = 20.0
+gravity = Vector2(4, -18)
+initial_velocity_min = 12.0
+initial_velocity_max = 24.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+scale_amount_curve = SubResource("Curve_steam")
+color_ramp = SubResource("Gradient_steam")
+
+[node name="CenterMonitor" type="Control" parent="WorkspaceDeck"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -12.0
-offset_right = 220.0
-offset_bottom = 12.0
+offset_left = -325.0
+offset_top = -405.0
+offset_right = 358.0
+offset_bottom = 155.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("2_font_regular")
-theme_override_font_sizes/font_size = 13
-text = "LINK: 1000BASE-T FULL DUPLEX // LOSS: 0.0% // MTU: 1500"
-horizontal_alignment = 1
 
-[node name="RightMeta" type="HBoxContainer" parent="TopBar"]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -14.0
-offset_right = -18.0
-offset_bottom = 14.0
-grow_horizontal = 0
-grow_vertical = 2
-alignment = 2
-
-[node name="LabelClock" type="Label" parent="TopBar/RightMeta"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 13
-text = "CLOCK: 08:30:00 WIB"
-
-[node name="WorkspaceDeck" type="HBoxContainer" parent="."]
+[node name="MonitorDisplay" type="Control" parent="WorkspaceDeck/CenterMonitor"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 64.0
-offset_right = -18.0
-offset_bottom = -54.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
-
-[node name="LeftNavDock" type="PanelContainer" parent="WorkspaceDeck"]
-custom_minimum_size = Vector2(310, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
-
-[node name="VBox" type="VBoxContainer" parent="WorkspaceDeck/LeftNavDock"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="HeaderBox" type="VBoxContainer" parent="WorkspaceDeck/LeftNavDock/VBox"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="WorkspaceDeck/LeftNavDock/VBox/HeaderBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 15
-text = "COMMAND DOCK [SELECT]"
-
-[node name="Subtitle" type="Label" parent="WorkspaceDeck/LeftNavDock/VBox/HeaderBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 1)
-theme_override_font_sizes/font_size = 12
-text = "Pilih modul operasi teknisi jaringan"
-
-[node name="HSeparator1" type="HSeparator" parent="WorkspaceDeck/LeftNavDock/VBox"]
-layout_mode = 2
-
-[node name="NavPlaceholder" type="Control" parent="WorkspaceDeck/LeftNavDock/VBox"]
-custom_minimum_size = Vector2(0, 370)
-layout_mode = 2
-
-[node name="HSeparator2" type="HSeparator" parent="WorkspaceDeck/LeftNavDock/VBox"]
-layout_mode = 2
-
-[node name="OperatorCard" type="VBoxContainer" parent="WorkspaceDeck/LeftNavDock/VBox"]
-layout_mode = 2
-
-[node name="LabelOperator" type="Label" parent="WorkspaceDeck/LeftNavDock/VBox/OperatorCard"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 12
-text = "OP: M. RAYHAN NAJIB (240533602123)"
-
-[node name="LabelRole" type="Label" parent="WorkspaceDeck/LeftNavDock/VBox/OperatorCard"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 0.85)
-theme_override_font_sizes/font_size = 11
-text = "CLEARANCE: LEVEL 2 // LAB PTI 2026-B"
-
-[node name="CenterMonitor" type="PanelContainer" parent="WorkspaceDeck"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
-
-[node name="VBox" type="VBoxContainer" parent="WorkspaceDeck/CenterMonitor"]
-layout_mode = 2
-
-[node name="MonitorHeader" type="HBoxContainer" parent="WorkspaceDeck/CenterMonitor"]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_constants/separation = 8
-
-[node name="HeaderTitle" type="Label" parent="WorkspaceDeck/CenterMonitor/MonitorHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 14
-text = "TACTICAL DIAGNOSTIC SCREEN"
-
-[node name="TabWiring" type="Button" parent="WorkspaceDeck/CenterMonitor/MonitorHeader"]
-custom_minimum_size = Vector2(130, 30)
-layout_mode = 2
-text = "[F1] WIRING"
-
-[node name="TabTopology" type="Button" parent="WorkspaceDeck/CenterMonitor/MonitorHeader"]
-custom_minimum_size = Vector2(130, 30)
-layout_mode = 2
-text = "[F2] TOPOLOGY"
-
-[node name="TabTerminal" type="Button" parent="WorkspaceDeck/CenterMonitor/MonitorHeader"]
-custom_minimum_size = Vector2(130, 30)
-layout_mode = 2
-text = "[F3] PACKETS"
-
-[node name="MonitorDisplay" type="Control" parent="WorkspaceDeck/CenterMonitor"]
-layout_mode = 2
-size_flags_vertical = 3
 
 [node name="ScreenWiring" type="Control" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay"]
 layout_mode = 1
@@ -290,32 +256,58 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="BlueprintTexture" type="TextureRect" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring"]
+[node name="VBoxLogo" type="VBoxContainer" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 40.0
-offset_bottom = -60.0
+offset_left = 40.0
+offset_top = 55.0
+offset_right = -40.0
+offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("11_rj45_schematic")
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LogoTexture" type="TextureRect" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring/VBoxLogo"]
+custom_minimum_size = Vector2(440, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("10_game_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WiringLegend" type="Label" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -54.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
+[node name="Spacer" type="Control" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring/VBoxLogo"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="LabelSub" type="Label" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring/VBoxLogo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.72, 0.15, 1.0)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 14
+text = "[ TACTICAL INFRASTRUCTURE SIMULATOR // NOC-04 ]"
+horizontal_alignment = 1
+
+[node name="LabelStatus" type="Label" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring/VBoxLogo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.86, 0.96, 0.9)
+theme_override_fonts/font = ExtResource("2_font_regular")
 theme_override_font_sizes/font_size = 12
-text = "STANDAR T568B: 1:Putih-Oranye | 2:Oranye | 3:Putih-Hijau | 4:Biru | 5:Putih-Biru | 6:Hijau | 7:Putih-Cokelat | 8:Cokelat
-INTEGRITAS: NEXT > 35dB (OPTIMAL) // FEXT > 30dB (OPTIMAL) // IMPEDANSI 100 OHM"
+text = "ETHERNET PHY: 1000BASE-T (ETH0 LINK UP) // OS v1.0.4"
+horizontal_alignment = 1
+
+[node name="Spacer2" type="Control" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring/VBoxLogo"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="LabelPrompt" type="Label" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenWiring/VBoxLogo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 14
+text = "> PILIH MODUL OPERASI PADA KONSOL MEJA DI BAWAH <"
 horizontal_alignment = 1
 
 [node name="ScreenTopology" type="Control" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay"]
@@ -327,33 +319,27 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TopologyTexture" type="TextureRect" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenTopology"]
+[node name="TopologyText" type="RichTextLabel" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenTopology"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 32.0
 offset_top = 40.0
-offset_bottom = -60.0
+offset_right = -32.0
+offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("12_topology_map")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="TopologyLegend" type="Label" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenTopology"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -54.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_font_sizes/font_size = 12
-text = "TOPOLOGI LAB: WORKSTATIONS (VLAN 10/20) -> PATCH PANEL 01 -> CORE SWITCH (24-PORT) -> GATEWAY
-LINK ACTIVE: 1000BASE-T GIGABIT ETHERNET // CAT5E 4-PAIR UTP CABLE"
-horizontal_alignment = 1
+theme_override_colors/default_color = Color(0.88, 0.91, 0.94, 1.0)
+theme_override_fonts/normal_font = ExtResource("2_font_regular")
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+text = "[color=#ffb830][b]// NOC STAR TOPOLOGY DIAGNOSTIC[/b][/color]
+[color=#ffb830]SWITCH CORE:[/color] CISCO CATALYST 2960-X (10.0.0.1)
+  ├── PORT 01: [color=#00ff88]UP[/color]  (SERVER FARM - VLAN 10)
+  ├── PORT 02: [color=#00ff88]UP[/color]  (ROUTER GATEWAY - WAN1)
+  ├── PORT 03: [color=#ffb830]WARN[/color] (LAB KOMPUTER 1 - CABLE ATTENUATION)
+  └── PORT 04: [color=#ff3333]DOWN[/color] (MEJA KERJA TEKNISI - DISCONNECTED)"
 
 [node name="ScreenTerminal" type="Control" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay"]
 visible = false
@@ -364,210 +350,81 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TerminalLogText" type="RichTextLabel" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenTerminal"]
+[node name="TerminalText" type="RichTextLabel" parent="WorkspaceDeck/CenterMonitor/MonitorDisplay/ScreenTerminal"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 45.0
-offset_right = -12.0
-offset_bottom = -12.0
+offset_left = 32.0
+offset_top = 40.0
+offset_right = -32.0
+offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/default_color = Color(0.3, 0.95, 0.45, 1)
+theme_override_colors/default_color = Color(0.88, 0.91, 0.94, 1.0)
 theme_override_fonts/normal_font = ExtResource("2_font_regular")
 theme_override_font_sizes/normal_font_size = 13
 bbcode_enabled = true
-text = "[color=#55ffff][BOOT][/color] Patch & Ping LAN Diagnostic Terminal v1.0.0
-[color=#55ffff][INIT][/color] Inisialisasi PHY Gigabit Ethernet (1000BASE-T)...
-[color=#ffff55][LINK][/color] Negosiasi Full-Duplex terkonfirmasi pada port eth0.
-[color=#55ffff][ARP ][/color] Siaran ARP: 192.168.1.50 -> Gateway 192.168.1.1
-[color=#55ff55][ICMP][/color] Balasan dari 192.168.1.1: bytes=32 time=0.4ms TTL=64 (PASS)
-[color=#55ff55][ICMP][/color] Balasan dari 192.168.1.1: bytes=32 time=0.3ms TTL=64 (PASS)
-[color=#55ff55][ICMP][/color] Balasan dari 192.168.1.1: bytes=32 time=0.4ms TTL=64 (PASS)
-[color=#ffff55][TEST][/color] Uji Redaman Sinyal Kabel RJ-45:
-  - Return Loss: 22.4 dB (Lulus batas minimum 18.0 dB)
-  - NEXT (Near-End Crosstalk): 43.8 dB (Standar TIA/EIA Lulus)
-  - Delay Skew: 12 ns (Batas maksimum 45 ns)
-[color=#55ff55][STAT][/color] Kanal transmisi siap untuk operasional transmisi data."
+text = "[color=#ffb830]root@noc-terminal-04:~# ping -c 4 192.168.1.1[/color]
+PING 192.168.1.1 (192.168.1.1) 56(84) bytes of data.
+64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.284 ms
+64 bytes from 192.168.1.1: icmp_seq=2 ttl=64 time=0.312 ms
+64 bytes from 192.168.1.1: icmp_seq=3 ttl=64 time=0.295 ms
+64 bytes from 192.168.1.1: icmp_seq=4 ttl=64 time=0.278 ms
 
-[node name="RightTelemetryDeck" type="PanelContainer" parent="WorkspaceDeck"]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
+--- 192.168.1.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+[color=#00ff88]STATUS: LAN TRUNK NOMINAL // NO PACKET DROPS DETECTED[/color]"
 
-[node name="VBox" type="VBoxContainer" parent="WorkspaceDeck/RightTelemetryDeck"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 14
-text = "PHYSICAL LAYER TELEMETRY"
-
-[node name="HSeparator1" type="HSeparator" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-
-[node name="StandardInfo" type="VBoxContainer" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-
-[node name="StandardHeader" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox/StandardInfo"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 12
-text = "[STANDAR KABEL UTP Cat5e / Cat6]"
-
-[node name="StandardBody" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox/StandardInfo"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "• Maksimal Channel: 100 Meter
-• Maksimal Untwist Ujung: 13 mm
-• Impedansi Karakteristik: 100 Ω ±15
-• Bandwidth Frekuensi: 100 MHz"
-
-[node name="HSeparator2" type="HSeparator" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-
-[node name="MissionDirective" type="VBoxContainer" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-
-[node name="DirectiveHeader" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox/MissionDirective"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 12
-text = "[DIREKTIF OPERASIONAL SPRINT 1]"
-
-[node name="DirectiveBody" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox/MissionDirective"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "1. Buka Stasiun Wiring RJ-45
-2. Urutkan 8 konduktor pinout T568B
-3. Potong rata & pasang konektor 8P8C
-4. Lakukan crimping & uji kabel tester
-5. Verifikasi koneksi switch via ping"
-
-[node name="HSeparator3" type="HSeparator" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-
-[node name="SignalQuality" type="VBoxContainer" parent="WorkspaceDeck/RightTelemetryDeck/VBox"]
-layout_mode = 2
-
-[node name="QualityHeader" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox/SignalQuality"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 12
-text = "[PARAMETER REDAMAN]"
-
-[node name="QualityBody" type="Label" parent="WorkspaceDeck/RightTelemetryDeck/VBox/SignalQuality"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.95, 0.45, 1)
-theme_override_font_sizes/font_size = 12
-text = "• NEXT Margin: +8.4 dB [PASS]
-• FEXT Margin: +6.2 dB [PASS]
-• Return Loss: 22.4 dB [PASS]
-• Propagation Delay: 480 ns [PASS]"
+[node name="CRTScreenOverlay" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_crt")
+layout_mode = 0
+offset_left = 635.0
+offset_top = 135.0
+offset_right = 1318.0
+offset_bottom = 695.0
+mouse_filter = 2
 
 [node name="MenuContainer" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 34.0
-offset_top = 150.0
-offset_right = 312.0
-offset_bottom = 510.0
-theme_override_constants/separation = 10
+offset_left = 98.0
+offset_top = 310.0
+offset_right = 382.0
+offset_bottom = 570.0
+theme_override_constants/separation = 16
 
 [node name="ButtonStart" type="Button" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(284, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../ButtonQuit")
-focus_neighbor_bottom = NodePath("../ButtonWorkbench")
-text = "[01] INITIATE SHIFT"
-
-[node name="ButtonWorkbench" type="Button" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-focus_neighbor_top = NodePath("../ButtonStart")
-focus_neighbor_bottom = NodePath("../ButtonManual")
-text = "[02] WIRING BENCH"
-
-[node name="ButtonManual" type="Button" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-focus_neighbor_top = NodePath("../ButtonWorkbench")
-focus_neighbor_bottom = NodePath("../ButtonSettings")
-text = "[03] FIELD MANUAL"
+text = "[01] Play Game"
 
 [node name="ButtonSettings" type="Button" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(284, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../ButtonManual")
-focus_neighbor_bottom = NodePath("../ButtonCredits")
-text = "[04] TERMINAL CONFIG"
+text = "[02] Setting"
 
 [node name="ButtonCredits" type="Button" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(284, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../ButtonSettings")
-focus_neighbor_bottom = NodePath("../ButtonQuit")
-text = "[05] PERSONNEL ROSTER"
+text = "[03] Credit"
 
 [node name="ButtonQuit" type="Button" parent="MenuContainer"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(284, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../ButtonCredits")
-focus_neighbor_bottom = NodePath("../ButtonStart")
-text = "[06] DISCONNECT / QUIT"
+text = "[04] Quit Game"
 
-[node name="BottomStrip" type="Panel" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -46.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14_bgm")
+volume_db = -8.0
+autoplay = true
 
-[node name="HBox" type="HBoxContainer" parent="BottomStrip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_right = -18.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="SFXHover" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_sfx_hover")
+volume_db = -4.0
 
-[node name="HotkeysLegend" type="Label" parent="BottomStrip/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 12
-text = "[ENTER] EXECUTE // [TAB] CYCLE FOCUS // [F1-F3] MONITOR TABS // [M] MUTE // [ESC] CLOSE"
-
-[node name="LabelStatusTicker" type="Label" parent="BottomStrip"]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -650.0
-offset_top = -12.0
-offset_right = -18.0
-offset_bottom = 12.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.35, 0.85, 0.95, 1)
-theme_override_font_sizes/font_size = 12
-text = "MODE: WIRING SCHEMATIC // TIA/EIA-568-B PINOUT ACTIVE // NEXT/FEXT NOMINAL"
-horizontal_alignment = 2
+[node name="SFXClick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_sfx_click")
+volume_db = -2.0
 
 [node name="ModalManual" type="ColorRect" parent="."]
 visible = false
@@ -577,77 +434,80 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.82)
+color = Color(0, 0, 0, 0.85)
 
 [node name="ManualPanel" type="PanelContainer" parent="ModalManual"]
-custom_minimum_size = Vector2(860, 520)
+custom_minimum_size = Vector2(940, 580)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -430.0
-offset_top = -260.0
-offset_right = 430.0
-offset_bottom = 260.0
+offset_left = -470.0
+offset_top = -290.0
+offset_right = 470.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel_slate")
 
-[node name="VBox" type="VBoxContainer" parent="ModalManual/ManualPanel"]
+[node name="Margin" type="MarginContainer" parent="ModalManual/ManualPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="ModalManual/ManualPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="ModalManual/ManualPanel/VBox"]
+[node name="Title" type="Label" parent="ModalManual/ManualPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 16
-text = "STANDAR OPERASIONAL PROSEDUR PENGKABELAN LAN (TIA/EIA-568)"
+theme_override_colors/font_color = Color(1.0, 0.72, 0.15, 1.0)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "// TACTICAL FIELD MANUAL: TIA/EIA-568-B CABLING SPECIFICATION"
 
-[node name="HSeparator" type="HSeparator" parent="ModalManual/ManualPanel/VBox"]
+[node name="HSeparator" type="HSeparator" parent="ModalManual/ManualPanel/Margin/VBox"]
 layout_mode = 2
 
-[node name="ManualText" type="RichTextLabel" parent="ModalManual/ManualPanel/VBox"]
+[node name="ManualText" type="RichTextLabel" parent="ModalManual/ManualPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.9, 0.95, 1, 1)
 theme_override_fonts/normal_font = ExtResource("2_font_regular")
 theme_override_font_sizes/normal_font_size = 13
 bbcode_enabled = true
-text = "[color=#55ffff][b]1. STANDAR URUTAN WARNA T568B (STRAIGHT-THROUGH PALING UMUM):[/b][/color]
-Pin 1: Putih-Oranye (Tx+)  |  Pin 2: Oranye (Tx-)
-Pin 3: Putih-Hijau (Rx+)   |  Pin 4: Biru
-Pin 5: Putih-Biru          |  Pin 6: Hijau (Rx-)
-Pin 7: Putih-Cokelat       |  Pin 8: Cokelat
+text = "[color=#ffb830][b]// 01. STANDAR URUTAN PINOUT: TIA/EIA-568-B (STRAIGHT-THROUGH)[/b][/color]
+Pin 1: [color=#ff9900]PUTIH-ORANYE[/color] (TX+)   |   Pin 2: [color=#ff6600]ORANYE[/color] (TX-)
+Pin 3: [color=#00ff88]PUTIH-HIJAU[/color]  (RX+)   |   Pin 4: [color=#0088ff]BIRU[/color] (POE+)
+Pin 5: [color=#66aaff]PUTIH-BIRU[/color]   (POE+)  |   Pin 6: [color=#00cc44]HIJAU[/color] (RX-)
+Pin 7: [color=#cc8844]PUTIH-COKELAT[/color] (POE-) |   Pin 8: [color=#884422]COKELAT[/color] (POE-)
 
-[color=#55ffff][b]2. STANDAR URUTAN WARNA T568A:[/b][/color]
-Pin 1: Putih-Hijau   |  Pin 2: Hijau
-Pin 3: Putih-Oranye  |  Pin 4: Biru
-Pin 5: Putih-Biru    |  Pin 6: Oranye
-Pin 7: Putih-Cokelat |  Pin 8: Cokelat
+[color=#ffb830][b]// 02. STANDAR URUTAN PINOUT: TIA/EIA-568-A (CROSSOVER PAIRING)[/b][/color]
+Pin 1: [color=#00ff88]PUTIH-HIJAU[/color]  |  Pin 2: [color=#00cc44]HIJAU[/color]
+Pin 3: [color=#ff9900]PUTIH-ORANYE[/color]  |  Pin 4: [color=#0088ff]BIRU[/color]
+Pin 5: [color=#66aaff]PUTIH-BIRU[/color]   |  Pin 6: [color=#ff6600]ORANYE[/color]
+Pin 7: [color=#cc8844]PUTIH-COKELAT[/color] |  Pin 8: [color=#884422]COKELAT[/color]
 
-[color=#ffff55][b]3. KAIDAH KRITIS CRIMPING RJ-45:[/b][/color]
-• [b]Maksimal Untwist:[/b] Lilitan pasangan kawat tidak boleh diurai lebih dari 13 mm (0.5 inch). Penguraian berlebih menyebabkan lonjakan redaman Near-End Crosstalk (NEXT).
-• [b]Panjang Kupas Jaket:[/b] Jaket luar kabel harus masuk ke dalam badan konektor RJ-45 agar terjepit kuat oleh penahan regangan (strain relief).
-• [b]Pemotongan Rata:[/b] Seluruh 8 konduktor harus menyentuh ujung depan pin tembaga sebelum crimping tool ditekan penuh."
+[color=#ffb830][b]// 03. KAIDAH MUTLAK CRIMPING & TOLERANSI TEKNIS[/b][/color]
+- [color=#f8fafc]MAX UNTWIST:[/color] Panjang kawat terurai tidak boleh melebihi 13 mm (0.5 inch).
+- [color=#f8fafc]JACKET SEATING:[/color] Jaket luar wajib masuk ke konektor untuk penjepit strain relief.
+- [color=#f8fafc]FLUSH CONTACT:[/color] Seluruh 8 ujung tembaga wajib rata mentok ke ujung pin emas."
 
-[node name="BtnCloseManual" type="Button" parent="ModalManual"]
-custom_minimum_size = Vector2(220, 44)
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -110.0
-offset_top = -140.0
-offset_right = 110.0
-offset_bottom = -96.0
-grow_horizontal = 2
-grow_vertical = 0
-text = "[ESC] TUTUP PANDUAN"
+[node name="HSeparator2" type="HSeparator" parent="ModalManual/ManualPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="HBoxBtn" type="HBoxContainer" parent="ModalManual/ManualPanel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnCloseManual" type="Button" parent="ModalManual/ManualPanel/Margin/VBox/HBoxBtn"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+text = "[ESC] TUTUP MANUAL"
 
 [node name="ModalSettings" type="ColorRect" parent="."]
 visible = false
@@ -657,73 +517,115 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.82)
+color = Color(0, 0, 0, 0.85)
 
 [node name="SettingsPanel" type="PanelContainer" parent="ModalSettings"]
-custom_minimum_size = Vector2(560, 380)
+custom_minimum_size = Vector2(880, 580)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -190.0
-offset_right = 280.0
-offset_bottom = 190.0
+offset_left = -440.0
+offset_top = -290.0
+offset_right = 440.0
+offset_bottom = 290.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel_slate")
 
-[node name="VBox" type="VBoxContainer" parent="ModalSettings/SettingsPanel"]
+[node name="Margin" type="MarginContainer" parent="ModalSettings/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 32
+
+[node name="VBox" type="VBoxContainer" parent="ModalSettings/SettingsPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="ModalSettings/SettingsPanel/VBox"]
+[node name="Title" type="Label" parent="ModalSettings/SettingsPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 16
-text = "TERMINAL CONFIGURATION"
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 28
+text = "// KALIBRASI TERMINAL & PENGATURAN SUARA"
 
-[node name="HSeparator" type="HSeparator" parent="ModalSettings/SettingsPanel/VBox"]
+[node name="Subtitle" type="Label" parent="ModalSettings/SettingsPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.63, 0.7, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "UNIT DIAGNOSTIK ANALOG SIKLUS KERJA - LAB PTI UM"
 
-[node name="BgmContainer" type="HBoxContainer" parent="ModalSettings/SettingsPanel/VBox"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="ModalSettings/SettingsPanel/VBox/BgmContainer"]
-custom_minimum_size = Vector2(160, 0)
-layout_mode = 2
-text = "BGM AMBIENT VOLUME:"
-
-[node name="SliderBGM" type="HSlider" parent="ModalSettings/SettingsPanel/VBox/BgmContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-value = 75.0
-
-[node name="SfxContainer" type="HBoxContainer" parent="ModalSettings/SettingsPanel/VBox"]
+[node name="HSeparator" type="HSeparator" parent="ModalSettings/SettingsPanel/Margin/VBox"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="ModalSettings/SettingsPanel/VBox/SfxContainer"]
-custom_minimum_size = Vector2(160, 0)
+[node name="BgmContainer" type="VBoxContainer" parent="ModalSettings/SettingsPanel/Margin/VBox"]
 layout_mode = 2
-text = "SFX TACTICAL VOLUME:"
+theme_override_constants/separation = 6
 
-[node name="SliderSFX" type="HSlider" parent="ModalSettings/SettingsPanel/VBox/SfxContainer"]
+[node name="LabelBgmTitle" type="Label" parent="ModalSettings/SettingsPanel/Margin/VBox/BgmContainer"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.85, 0.9, 0.96, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 22
+text = "[01] BGM - AMBIENCE WORKBENCH ANALOG (POTENTIOMETER)"
+
+[node name="SliderBGM" type="HSlider" parent="ModalSettings/SettingsPanel/Margin/VBox/BgmContainer"]
+layout_mode = 2
+theme = SubResource("Theme_slider")
+value = 80.0
+
+[node name="SfxContainer" type="VBoxContainer" parent="ModalSettings/SettingsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LabelSfxTitle" type="Label" parent="ModalSettings/SettingsPanel/Margin/VBox/SfxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.96, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 22
+text = "[02] SFX - EFEK KLIK SAKELAR & RELAY LAN (POTENTIOMETER)"
+
+[node name="SliderSFX" type="HSlider" parent="ModalSettings/SettingsPanel/Margin/VBox/SfxContainer"]
+layout_mode = 2
+theme = SubResource("Theme_slider")
 value = 85.0
 
-[node name="CheckFullscreen" type="CheckBox" parent="ModalSettings/SettingsPanel/VBox"]
+[node name="CheckFullscreen" type="CheckBox" parent="ModalSettings/SettingsPanel/Margin/VBox"]
 layout_mode = 2
-text = "  ENABLE FULLSCREEN MODE"
+theme_override_colors/font_color = Color(0.86, 0.9, 0.95, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 22
+text = "Mode Layar Penuh (Fullscreen - 1920x1080 Native)"
 
-[node name="BtnCloseSettings" type="Button" parent="ModalSettings/SettingsPanel"]
-custom_minimum_size = Vector2(200, 42)
+[node name="CheckCRT" type="CheckBox" parent="ModalSettings/SettingsPanel/Margin/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 8
+button_pressed = true
+theme_override_colors/font_color = Color(0.86, 0.9, 0.95, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 22
+text = "Simulasi Tabung Fosfor CRT & Garis Raster Scanline"
+
+[node name="HSeparator2" type="HSeparator" parent="ModalSettings/SettingsPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="HBoxBtn" type="HBoxContainer" parent="ModalSettings/SettingsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BtnResetSettings" type="Button" parent="ModalSettings/SettingsPanel/Margin/VBox/HBoxBtn"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+text = "[R] RESET DEFAULT"
+
+[node name="BtnCloseSettings" type="Button" parent="ModalSettings/SettingsPanel/Margin/VBox/HBoxBtn"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
 text = "[ESC] SIMPAN & KEMBALI"
 
 [node name="ModalCredits" type="ColorRect" parent="."]
@@ -734,68 +636,217 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.82)
+color = Color(0, 0, 0, 0.85)
 
 [node name="CreditsPanel" type="PanelContainer" parent="ModalCredits"]
-custom_minimum_size = Vector2(620, 420)
+custom_minimum_size = Vector2(1080, 640)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -310.0
-offset_top = -210.0
-offset_right = 310.0
-offset_bottom = 210.0
+offset_left = -540.0
+offset_top = -320.0
+offset_right = 540.0
+offset_bottom = 320.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel_dark")
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel_slate")
 
-[node name="VBox" type="VBoxContainer" parent="ModalCredits/CreditsPanel"]
+[node name="Margin" type="MarginContainer" parent="ModalCredits/CreditsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="ModalCredits/CreditsPanel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="ModalCredits/CreditsPanel/VBox"]
+[node name="Title" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_bold")
-theme_override_font_sizes/font_size = 16
-text = "PERSONNEL ROSTER // KELOMPOK 3 PPLG"
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 28
+text = "// DOSSIER ARSIP PERSONIL // TIM PENGEMBANG INTI"
 
-[node name="HSeparator" type="HSeparator" parent="ModalCredits/CreditsPanel/VBox"]
+[node name="Subtitle" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.63, 0.7, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "DOKUMENTASI KREDIT DIVISI SIMULASI TRANSMISI DATA - PATCH & PING"
+
+[node name="HSeparator" type="HSeparator" parent="ModalCredits/CreditsPanel/Margin/VBox"]
 layout_mode = 2
 
-[node name="CreditsText" type="RichTextLabel" parent="ModalCredits/CreditsPanel/VBox"]
+[node name="HBoxContent" type="HBoxContainer" parent="ModalCredits/CreditsPanel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_fonts/normal_font = ExtResource("2_font_regular")
-theme_override_font_sizes/normal_font_size = 13
-bbcode_enabled = true
-text = "[color=#55ffff][b]PROYEK AKHIR WORKSHOP PPLG - GAME DEVELOPMENT[/b][/color]
-[color=#ffff55]Gim:[/color] Patch & Ping: LAN Operations
-[color=#ffff55]Materi:[/color] Media Transmisi Fisik & Pengujian Konektivitas (SMK PPLG / TKJ)
-[color=#ffff55]Engine:[/color] Godot 4.7.2 LTS (C# / GDScript)
+theme_override_constants/separation = 20
 
-[color=#55ffff][b]TIM PENGEMBANG (KELOMPOK 3):[/b][/color]
-• [b]Muhammad Rayhan Najib[/b] (Lead Developer, UI/UX Designer, Audio Architect)
-• Tim Pengembang Kelompok 3 PTI Universitas Negeri Malang
-
-[color=#aaaaaa]Dibuat dengan dedikasi untuk edukasi teknologi jaringan komputer.[/color]"
-
-[node name="BtnCloseCredits" type="Button" parent="ModalCredits/CreditsPanel"]
-custom_minimum_size = Vector2(200, 42)
+[node name="LeftBay" type="VBoxContainer" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent"]
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 8
-text = "[ESC] KEMBALI KE MENU"
+theme_override_constants/separation = 10
 
-[node name="BGMPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("13_bgm")
-autoplay = true
+[node name="LabelTabsTitle" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.65, 0.18, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 20
+text = "// DAFTAR PERSONIL DINAS"
 
-[node name="SFXHover" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("14_sfx_hover")
+[node name="BtnTechRayhan" type="Button" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+custom_minimum_size = Vector2(270, 42)
+layout_mode = 2
+text = "[01] M. Rayhan Najib"
 
-[node name="SFXClick" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("15_sfx_click")
+[node name="BtnTechLuigy" type="Button" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+custom_minimum_size = Vector2(270, 42)
+layout_mode = 2
+text = "[02] Luigy"
+
+[node name="BtnTechFaizun" type="Button" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+custom_minimum_size = Vector2(270, 42)
+layout_mode = 2
+text = "[03] Faizun"
+
+[node name="HSeparator" type="HSeparator" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+layout_mode = 2
+
+[node name="LabelClassTitle" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.65, 0.18, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 20
+text = "// KLASIFIKASI DINAS TEKNISI"
+
+[node name="LabelClassInfo" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/LeftBay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.82, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "Status: TERVALIDASI (DEPKOM)
+Lisensi: T568A/B Master Spec
+Afiliasi: PTI - Univ. Negeri Malang"
+
+[node name="RightBay" type="PanelContainer" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_dossier_card")
+
+[node name="Margin" type="MarginContainer" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="HBoxCard" type="HBoxContainer" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="LeftCol" type="VBoxContainer" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PhotoFrame" type="Control" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/LeftCol"]
+custom_minimum_size = Vector2(190, 240)
+layout_mode = 2
+
+[node name="TextureRectPhoto" type="TextureRect" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/LeftCol/PhotoFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("19_photo_rayhan")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextureRectStamp" type="TextureRect" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/LeftCol/PhotoFrame"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 175.0
+offset_right = 190.0
+offset_bottom = 227.0
+texture = ExtResource("22_stamp_verified")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LabelRegNo" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.65, 0.18, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "NO. REG: PP-2405336"
+horizontal_alignment = 1
+
+[node name="RightCol" type="VBoxContainer" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="LabelTechName" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.82, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 26
+text = "Muhammad Rayhan Najib"
+
+[node name="LabelTechID" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "CALLSIGN: TECH-01 // FilesXins (NIM. 2405336)"
+
+[node name="HSeparator" type="HSeparator" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+
+[node name="LabelTechRole" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 0.98, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 20
+text = "PERAN: Lead Systems Architect & Core Simulation Engine"
+
+[node name="LabelTechSpec" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.86, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "SPESIALISASI: Godot 4.7, Arsitektur Kabel T568A/B, Telemetri Patch & Ping"
+
+[node name="LabelTechDesc" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.76, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 18
+text = "KONTRIBUSI: Merancang arsitektur simulasi meja kerja crimping, pipeline verifikasi automated testing, dynamic workbench environment, dan perombakan menyeluruh antarmuka sasis analog C1."
+autowrap_mode = 2
+
+[node name="LabelTechOros" type="Label" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxContent/RightBay/Margin/HBoxCard/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.56, 0.64, 1)
+theme_override_fonts/font = ExtResource("2_font_regular")
+theme_override_font_sizes/font_size = 16
+text = "KREDIT OROS: Adaptasi arsitektur modular dari OROS MicroGame ke format simulasi telekomunikasi retro industri Patch & Ping."
+autowrap_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="ModalCredits/CreditsPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="HBoxBtn" type="HBoxContainer" parent="ModalCredits/CreditsPanel/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BtnCloseCredits" type="Button" parent="ModalCredits/CreditsPanel/Margin/VBox/HBoxBtn"]
+custom_minimum_size = Vector2(280, 44)
+layout_mode = 2
+text = "[ESC] TUTUP ARSIP DOSSIER"

@@ -1,0 +1,197 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/ui/clothes_drag_modal.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Kenney Future.ttf" id="2_header"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silver.ttf" id="3_silver"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_btn_normal.tres" id="4_btn_n"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_btn_hover.tres" id="5_btn_h"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_btn_pressed.tres" id="6_btn_p"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_btn_focus.tres" id="7_btn_f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/portrait_player_uniform.png" id="8_uniform"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/portrait_player_pajamas.png" id="9_pajamas"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.11, 0.12, 0.14, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.294, 0.322, 0.361, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.75)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip"]
+bg_color = Color(0.13, 0.145, 0.17, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.28, 0.32, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="ClothesDragModal" type="CanvasLayer"]
+layer = 115
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.8)
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+custom_minimum_size = Vector2(540, 360)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -180.0
+offset_right = 270.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxMain" type="VBoxContainer" parent="Root/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Panel/Margin/VBoxMain"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_header")
+theme_override_font_sizes/font_size = 19
+text = "LEMARI PAKAIAN // GANTI SERAGAM"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Root/Panel/Margin/VBoxMain"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.82, 0.88, 0.9)
+theme_override_fonts/font = ExtResource("3_silver")
+theme_override_font_sizes/font_size = 17
+text = "Klik ikon untuk memakai"
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="Root/Panel/Margin/VBoxMain"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="ChipUniform" type="PanelContainer" parent="Root/Panel/Margin/VBoxMain/HBox"]
+custom_minimum_size = Vector2(210, 180)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_chip")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel/Margin/VBoxMain/HBox/ChipUniform"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin/VBoxMain/HBox/ChipUniform/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Panel/Margin/VBoxMain/HBox/ChipUniform/Margin/VBox"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_uniform")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Panel/Margin/VBoxMain/HBox/ChipUniform/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.97, 1)
+theme_override_fonts/font = ExtResource("3_silver")
+theme_override_font_sizes/font_size = 18
+text = "Seragam Teknisi"
+horizontal_alignment = 1
+
+[node name="ChipPajamas" type="PanelContainer" parent="Root/Panel/Margin/VBoxMain/HBox"]
+custom_minimum_size = Vector2(210, 180)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_chip")
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel/Margin/VBoxMain/HBox/ChipPajamas"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin/VBoxMain/HBox/ChipPajamas/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Panel/Margin/VBoxMain/HBox/ChipPajamas/Margin/VBox"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_pajamas")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Panel/Margin/VBoxMain/HBox/ChipPajamas/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.97, 1)
+theme_override_fonts/font = ExtResource("3_silver")
+theme_override_font_sizes/font_size = 18
+text = "Piyama Santai"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Root/Panel/Margin/VBoxMain"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.5, 1)
+theme_override_fonts/font = ExtResource("3_silver")
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 1
+
+[node name="BtnClose" type="Button" parent="Root/Panel/Margin/VBoxMain"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_silver")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("4_btn_n")
+theme_override_styles/hover = ExtResource("5_btn_h")
+theme_override_styles/pressed = ExtResource("6_btn_p")
+theme_override_styles/focus = ExtResource("7_btn_f")
+text = "TUTUP"

@@ -1,8 +1,24 @@
-[gd_scene load_steps=4 format=3 uid="uid://b0patchsplash01"]
+[gd_scene load_steps=8 format=3 uid="uid://b0patchsplash01"]
 
 [ext_resource type="Script" path="res://src/scenes/main_menu/splash_screen.gd" id="1_splash"]
-[ext_resource type="FontFile" uid="uid://cuqil7x2vxi82" path="res://assets/fonts/Kenney Future.ttf" id="2_font_title"]
-[ext_resource type="FontFile" uid="uid://b6tj4v3wwaq6y" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="3_font_sub"]
+[ext_resource type="FontFile" uid="uid://dg8yeqh0j2v0m" path="res://assets/fonts/Silver.ttf" id="2_font"]
+[ext_resource type="Texture2D" uid="uid://ic6i7sdj50pg" path="res://assets/sprites/ui/game_logo_crt.png" id="3_logo"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_monitor.gdshader" id="4_shader"]
+[ext_resource type="AudioStream" uid="uid://mvbcwihc75yb" path="res://assets/audio/sfx/sfx_button_click.wav" id="5_click"]
+[ext_resource type="AudioStream" uid="uid://ci8sb0rirawrv" path="res://assets/audio/sfx/sfx_tester_beep_pass.wav" id="6_beep"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("4_shader")
+shader_parameter/resolution = Vector2(640, 360)
+shader_parameter/scan_line_amount = 0.65
+shader_parameter/warp_amount = 0.08
+shader_parameter/noise_amount = 0.02
+shader_parameter/flicker_amount = 0.03
+shader_parameter/grille_amount = 0.08
+shader_parameter/grille_size = 1.0
+shader_parameter/vignette_amount = 0.45
+shader_parameter/vignette_aspect = 0.5
+shader_parameter/phosphor_tint = Color(1, 0.75, 0.25, 0.06)
 
 [node name="SplashScreen" type="Control"]
 layout_mode = 3
@@ -13,51 +29,91 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_splash")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="BgColor" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.08, 1)
+color = Color(0.05, 0.06, 0.08, 1)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="BootLog" type="Label" parent="."]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 54.0
+offset_right = 1100.0
+offset_bottom = 350.0
+theme_override_colors/font_color = Color(1, 0.72, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 28
+text = ""
+
+[node name="CenterBox" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -380.0
-offset_top = -80.0
-offset_right = 380.0
-offset_bottom = 80.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterBox"]
+custom_minimum_size = Vector2(700, 380)
+layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+[node name="LogoRect" type="TextureRect" parent="CenterBox/VBox"]
+custom_minimum_size = Vector2(520, 160)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_font_title")
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0, 0.94, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-text = "PATCH & PING: LAN OPERATIONS"
+size_flags_horizontal = 4
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SubTitle" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.84, 0.72, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 32
+text = "[ PRESS SPACE OR CLICK TO INITIALIZE WORKBENCH ]"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="VBoxContainer"]
+[node name="AcademicLabel" type="Label" parent="CenterBox/VBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font_sub")
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(1, 0.8, 0, 1)
-text = "PPLG 2026 - KELOMPOK 3 - PTI B"
+theme_override_colors/font_color = Color(0.65, 0.55, 0.42, 0.8)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "PPLG 2026 - KELOMPOK 3 - PTI B - UNIVERSITAS NEGERI MALANG"
 horizontal_alignment = 1
+
+[node name="StatusBoot" type="Label" parent="CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+text = "SYSTEM READY - STANDBY"
+horizontal_alignment = 1
+
+[node name="CRTScreenOverlay" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_crt")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AudioBoot" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_click")
+volume_db = -6.0
+
+[node name="AudioBeep" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_beep")
+volume_db = -4.0
 
 [node name="Timer" type="Timer" parent="."]
-wait_time = 2.0
+wait_time = 3.5
 one_shot = true
-autostart = true

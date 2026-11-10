@@ -1,0 +1,304 @@
+[gd_scene load_steps=12 format=3 uid="uid://c8loadingscreen001"]
+
+[ext_resource type="Script" path="res://src/ui/loading_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ic6i7sdj50pg" path="res://assets/sprites/ui/game_logo_crt.png" id="2_logo"]
+[ext_resource type="Texture2D" uid="uid://4aahmocuvt5i" path="res://assets/sprites/ui/tester_barscreen_grid.png" id="3_barscreen"]
+[ext_resource type="FontFile" uid="uid://dg8yeqh0j2v0m" path="res://assets/fonts/Silver.ttf" id="4_font_head"]
+[ext_resource type="FontFile" uid="uid://bshw0j5beefwt" path="res://assets/fonts/Stardew Valley Regular.ttf" id="5_font_body"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_monitor.gdshader" id="6_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("6_shader")
+shader_parameter/resolution = Vector2(640, 360)
+shader_parameter/scan_line_amount = 0.55
+shader_parameter/warp_amount = 0.05
+shader_parameter/noise_amount = 0.015
+shader_parameter/flicker_amount = 0.02
+shader_parameter/grille_amount = 0.06
+shader_parameter/grille_size = 1.0
+shader_parameter/vignette_amount = 0.4
+shader_parameter/vignette_aspect = 0.5
+shader_parameter/phosphor_tint = Color(1, 0.78, 0.25, 0.04)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.1, 0.08, 0.06, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.4, 0.22, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbar_bg"]
+bg_color = Color(0.12, 0.09, 0.07, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.38, 0.22, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbar_fill"]
+bg_color = Color(0.92, 0.58, 0.12, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_led_off"]
+bg_color = Color(0.15, 0.12, 0.09, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.28, 0.18, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="LoadingScreen" type="CanvasLayer"]
+layer = 120
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BgRect" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.05, 0.04, 1)
+
+[node name="CenterBox" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/CenterBox"]
+custom_minimum_size = Vector2(620, 520)
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="LogoRect" type="TextureRect" parent="Root/CenterBox/VBox"]
+custom_minimum_size = Vector2(480, 140)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusLabel" type="Label" parent="Root/CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.58, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 28
+text = "MENGINISIALISASI LINK LAYER & WORKBENCH..."
+horizontal_alignment = 1
+
+[node name="TesterPanel" type="PanelContainer" parent="Root/CenterBox/VBox"]
+custom_minimum_size = Vector2(580, 150)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="BarscreenTexture" type="TextureRect" parent="Root/CenterBox/VBox/TesterPanel"]
+layout_mode = 2
+texture = ExtResource("3_barscreen")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="VBox" type="VBoxContainer" parent="Root/CenterBox/VBox/TesterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TesterStatus" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.76, 0.22, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 26
+text = "STATUS TESTER: SEQUENTIAL CONTINUITY ACTIVE"
+horizontal_alignment = 1
+
+[node name="LEDContainer" type="HBoxContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Pin1" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin2" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin3" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin4" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin5" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin5"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin6" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin6"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin7" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin7"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "7"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pin8" type="PanelContainer" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer"]
+custom_minimum_size = Vector2(38, 30)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_led_off")
+
+[node name="Label" type="Label" parent="Root/CenterBox/VBox/TesterPanel/VBox/LEDContainer/Pin8"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.78, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 22
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="Root/CenterBox/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_pbar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_pbar_fill")
+max_value = 1.0
+show_percentage = false
+
+[node name="PercentLabel" type="Label" parent="Root/CenterBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.65, 0.95)
+theme_override_fonts/font = ExtResource("4_font_head")
+theme_override_font_sizes/font_size = 24
+text = "PROGRES: 0%"
+horizontal_alignment = 1
+
+[node name="TipBox" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = -80.0
+offset_right = -60.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="TipLabel" type="Label" parent="Root/TipBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.72, 0.95)
+theme_override_fonts/font = ExtResource("5_font_body")
+theme_override_font_sizes/font_size = 24
+text = "TIPS TEKNISI: Standar T568B diawali urutan: Putih-Orange, Orange, Putih-Hijau, Biru, Putih-Biru, Hijau, Putih-Cokelat, Cokelat."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CRTScreenOverlay" type="ColorRect" parent="Root"]
+material = SubResource("ShaderMaterial_crt")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

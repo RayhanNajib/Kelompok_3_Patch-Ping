@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bq1e2ewbplay"]
+
+[ext_resource type="Script" path="res://tests/e2e_workbench_play.gd" id="1_play"]
+
+[node name="E2EPlay" type="Node"]
+script = ExtResource("1_play")

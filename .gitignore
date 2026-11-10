@@ -23,3 +23,19 @@ docs/POSTER_SPEC_A4.md
 docs/TRELLO_BOARD_SETUP.md
 docs/TRELLO_GITHUB_WORKFLOW.md
 docs/screenshots/
+
+# Root scratch: probe/capture/audit artifacts & render scripts (kept local)
+/audit_*
+/AUDIT_*
+/capture_*
+/check_*
+/crop_*
+/current_*
+/dbg_*
+/measure_*
+/office_actual_render.png*
+/preview_*
+/probe_*
+/render_*.py
+/generate_workbench_sprites.py
+/verify_*

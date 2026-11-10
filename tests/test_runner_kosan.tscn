@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://test_runner_kosan"]
+
+[ext_resource type="Script" path="res://tests/test_runner_kosan.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://src/scenes/gameplay/overworld_room/kosan_room.tscn" id="2_kosan"]
+
+[node name="TestRunnerKosan" type="Node"]
+script = ExtResource("1_test")
+
+[node name="KosanRoom" parent="." instance=ExtResource("2_kosan")]

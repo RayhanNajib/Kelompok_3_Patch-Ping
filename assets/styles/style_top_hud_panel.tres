@@ -1,0 +1,8 @@
+[gd_resource type="StyleBoxFlat" format=3]
+
+[resource]
+bg_color = Color(0.063, 0.071, 0.086, 0.95)
+border_width_bottom = 2
+border_color = Color(1.0, 0.722, 0.149, 0.9)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 8

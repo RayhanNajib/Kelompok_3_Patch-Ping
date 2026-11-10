@@ -1,0 +1,770 @@
+[gd_scene load_steps=37 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/gameplay/overworld_room/tech_office.gd" id="1_office"]
+[ext_resource type="PackedScene" path="res://src/entities/player_rpg.tscn" id="2_player"]
+[ext_resource type="Script" path="res://src/entities/interactable_prop.gd" id="3_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_supervisor.png" id="4_super"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc_shopkeeper.png" id="5_shopk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/quest_board_hd2d.png" id="6_board"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/shop_counter_hd2d.png" id="7_counter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/server_rack_42u_hd2d.png" id="8_rack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/technician_workbench_hd2d.png" id="9_desk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/door_office_exit_hd2d.png" id="10_door"]
+[ext_resource type="Script" path="res://src/ui/rpg_dialogue_box.gd" id="11_dialogue"]
+[ext_resource type="Script" path="res://src/ui/rpg_hud.gd" id="12_hud"]
+[ext_resource type="Script" path="res://src/ui/quest_board_modal.gd" id="13_qmodal"]
+[ext_resource type="Script" path="res://src/ui/shop_modal.gd" id="14_smodal"]
+[ext_resource type="FontFile" path="res://assets/fonts/Kenney Future.ttf" id="font_header"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="font_body"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_dialogue_panel.tres" id="style_dialogue_panel"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_speaker_badge.tres" id="style_speaker_badge"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_top_hud_panel.tres" id="style_top_hud_panel"]
+[ext_resource type="StyleBox" path="res://assets/styles/style_modal_panel.tres" id="style_modal_panel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/office_floor_complete.png" id="ext_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/office_wall_cable_ladder.png" id="ext_wall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/supervisor_desk_hd2d.png" id="ext_super_desk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/light_radial_soft.png" id="ext_light_soft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/shadow_medium.png" id="ext_shadow_med"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/coffee_desk_hd2d.png" id="ext_coffee"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/workbench_lab_hd2d.png" id="ext_lab_bench"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/toolbox_desk_hd2d.png" id="ext_toolbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/hd2d/room_plant_hd2d.png" id="ext_plant"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(24, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_board"]
+size = Vector2(44, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_counter"]
+size = Vector2(60, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rack"]
+size = Vector2(38, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_super_desk"]
+size = Vector2(54, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_workbench"]
+size = Vector2(64, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door_exit"]
+size = Vector2(32, 22)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 28.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_coffee"]
+size = Vector2(32, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lab_bench"]
+size = Vector2(56, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_toolbox"]
+size = Vector2(40, 22)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_plant"]
+radius = 12.0
+
+[node name="TechOffice" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_office")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.80, 0.83, 0.88, 1)
+
+[node name="Floor" type="Sprite2D" parent="."]
+z_index = -5
+position = Vector2(320, 180)
+texture = ExtResource("ext_floor")
+
+[node name="WallTop" type="Sprite2D" parent="."]
+z_index = -4
+position = Vector2(320, 43)
+texture = ExtResource("ext_wall")
+
+[node name="Boundaries" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Boundaries"]
+polygon = PackedVector2Array(20, 20, 620, 20, 620, 350, 20, 350, 20, 20, 35, 90, 35, 335, 605, 335, 605, 90, 35, 90)
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ServerRack" type="StaticBody2D" parent="Props"]
+position = Vector2(100, 130)
+collision_layer = 1
+script = ExtResource("3_prop")
+prop_name = "Core Server Rack 42U"
+prompt_text = "Server"
+prop_type = "server_rack"
+
+[node name="Shadow" type="Sprite2D" parent="Props/ServerRack"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 32)
+scale = Vector2(0.9, 0.7)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ServerRack"]
+texture = ExtResource("8_rack")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ServerRack"]
+position = Vector2(0, 24)
+shape = SubResource("RectangleShape2D_rack")
+
+[node name="InteractArea" type="Area2D" parent="Props/ServerRack" groups=["interactable"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ServerRack/InteractArea"]
+position = Vector2(0, 30)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/ServerRack"]
+position = Vector2(0, 5)
+scale = Vector2(0.45, 0.45)
+color = Color(0.25, 0.75, 1, 0.8)
+energy = 0.85
+texture = ExtResource("ext_light_soft")
+
+[node name="ServerRack2" type="StaticBody2D" parent="Props"]
+position = Vector2(145, 130)
+collision_layer = 1
+
+[node name="Shadow" type="Sprite2D" parent="Props/ServerRack2"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 32)
+scale = Vector2(0.9, 0.7)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ServerRack2"]
+texture = ExtResource("8_rack")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ServerRack2"]
+position = Vector2(0, 24)
+shape = SubResource("RectangleShape2D_rack")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/ServerRack2"]
+position = Vector2(0, 5)
+scale = Vector2(0.4, 0.4)
+color = Color(0.2, 0.9, 0.5, 0.75)
+energy = 0.8
+texture = ExtResource("ext_light_soft")
+
+[node name="QuestBoard" type="StaticBody2D" parent="Props"]
+position = Vector2(215, 115)
+collision_layer = 1
+script = ExtResource("3_prop")
+prop_name = "Papan Tugas (Helpdesk NOC)"
+prompt_text = "Quest"
+prop_type = "board"
+
+[node name="Shadow" type="Sprite2D" parent="Props/QuestBoard"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.4)
+position = Vector2(0, 18)
+scale = Vector2(0.9, 0.6)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/QuestBoard"]
+texture = ExtResource("6_board")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/QuestBoard"]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_board")
+
+[node name="InteractArea" type="Area2D" parent="Props/QuestBoard" groups=["interactable"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/QuestBoard/InteractArea"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="Supervisor" type="StaticBody2D" parent="Props"]
+position = Vector2(320, 130)
+collision_layer = 1
+script = ExtResource("3_prop")
+prop_name = "Pak Budi (Lead Engineer)"
+prompt_text = "Supervisor"
+prop_type = "supervisor"
+
+[node name="Shadow" type="Sprite2D" parent="Props/Supervisor"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 20)
+scale = Vector2(1.1, 0.7)
+texture = ExtResource("ext_shadow_med")
+
+[node name="SupervisorSprite" type="Sprite2D" parent="Props/Supervisor"]
+position = Vector2(0, -16)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("4_super")
+region_enabled = true
+region_rect = Rect2(32, 0, 32, 32)
+
+[node name="DeskSprite" type="Sprite2D" parent="Props/Supervisor"]
+texture = ExtResource("ext_super_desk")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Supervisor"]
+position = Vector2(0, 10)
+shape = SubResource("RectangleShape2D_super_desk")
+
+[node name="InteractArea" type="Area2D" parent="Props/Supervisor" groups=["interactable"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/Supervisor/InteractArea"]
+position = Vector2(0, 24)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/Supervisor"]
+position = Vector2(0, -5)
+scale = Vector2(0.5, 0.5)
+color = Color(0.75, 0.88, 1, 0.8)
+energy = 0.8
+texture = ExtResource("ext_light_soft")
+
+[node name="ShopCounter" type="StaticBody2D" parent="Props"]
+position = Vector2(435, 125)
+collision_layer = 1
+script = ExtResource("3_prop")
+prop_name = "Counter Toko Logistik"
+prompt_text = "Toko"
+prop_type = "shop"
+
+[node name="Shadow" type="Sprite2D" parent="Props/ShopCounter"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 20)
+scale = Vector2(1.2, 0.7)
+texture = ExtResource("ext_shadow_med")
+
+[node name="ShopkeeperSprite" type="Sprite2D" parent="Props/ShopCounter"]
+position = Vector2(0, -18)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("5_shopk")
+region_enabled = true
+region_rect = Rect2(32, 0, 32, 32)
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ShopCounter"]
+texture = ExtResource("7_counter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ShopCounter"]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_counter")
+
+[node name="InteractArea" type="Area2D" parent="Props/ShopCounter" groups=["interactable"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ShopCounter/InteractArea"]
+position = Vector2(0, 24)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="WorkbenchDesk" type="StaticBody2D" parent="Props"]
+position = Vector2(545, 130)
+collision_layer = 1
+script = ExtResource("3_prop")
+prop_name = "Meja Kerja Crimping & Lab"
+prompt_text = "Workbench"
+prop_type = "workbench"
+
+[node name="Shadow" type="Sprite2D" parent="Props/WorkbenchDesk"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 22)
+scale = Vector2(1.25, 0.7)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/WorkbenchDesk"]
+texture = ExtResource("9_desk")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/WorkbenchDesk"]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_workbench")
+
+[node name="InteractArea" type="Area2D" parent="Props/WorkbenchDesk" groups=["interactable"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/WorkbenchDesk/InteractArea"]
+position = Vector2(0, 24)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/WorkbenchDesk"]
+position = Vector2(10, 0)
+scale = Vector2(0.5, 0.5)
+color = Color(1, 0.72, 0.22, 1)
+energy = 0.95
+texture = ExtResource("ext_light_soft")
+
+[node name="CoffeeStation" type="StaticBody2D" parent="Props"]
+position = Vector2(75, 205)
+collision_layer = 1
+
+[node name="Shadow" type="Sprite2D" parent="Props/CoffeeStation"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 14)
+scale = Vector2(0.9, 0.6)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/CoffeeStation"]
+texture = ExtResource("ext_coffee")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/CoffeeStation"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_coffee")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/CoffeeStation"]
+position = Vector2(0, -6)
+scale = Vector2(0.35, 0.35)
+color = Color(1, 0.85, 0.5, 0.6)
+energy = 0.6
+texture = ExtResource("ext_light_soft")
+
+[node name="TestingBenchCenter" type="StaticBody2D" parent="Props"]
+position = Vector2(260, 220)
+collision_layer = 1
+
+[node name="Shadow" type="Sprite2D" parent="Props/TestingBenchCenter"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 18)
+scale = Vector2(1.1, 0.6)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/TestingBenchCenter"]
+texture = ExtResource("ext_lab_bench")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/TestingBenchCenter"]
+position = Vector2(0, 10)
+shape = SubResource("RectangleShape2D_lab_bench")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/TestingBenchCenter"]
+position = Vector2(-15, -2)
+scale = Vector2(0.4, 0.4)
+color = Color(0.15, 0.95, 0.5, 0.75)
+energy = 0.8
+texture = ExtResource("ext_light_soft")
+
+[node name="ToolboxCenter" type="StaticBody2D" parent="Props"]
+position = Vector2(400, 220)
+collision_layer = 1
+
+[node name="Shadow" type="Sprite2D" parent="Props/ToolboxCenter"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 14)
+scale = Vector2(0.9, 0.6)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/ToolboxCenter"]
+texture = ExtResource("ext_toolbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/ToolboxCenter"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_toolbox")
+
+[node name="PartsCabinetEast" type="StaticBody2D" parent="Props"]
+position = Vector2(565, 240)
+collision_layer = 1
+
+[node name="Shadow" type="Sprite2D" parent="Props/PartsCabinetEast"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 14)
+scale = Vector2(0.9, 0.6)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/PartsCabinetEast"]
+texture = ExtResource("ext_toolbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PartsCabinetEast"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_toolbox")
+
+[node name="PlantEast" type="StaticBody2D" parent="Props"]
+position = Vector2(570, 305)
+collision_layer = 1
+
+[node name="Shadow" type="Sprite2D" parent="Props/PlantEast"]
+z_index = -1
+modulate = Color(0, 0, 0, 0.45)
+position = Vector2(0, 14)
+scale = Vector2(0.7, 0.5)
+texture = ExtResource("ext_shadow_med")
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/PlantEast"]
+texture = ExtResource("ext_plant")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/PlantEast"]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_plant")
+
+[node name="DoorExit" type="StaticBody2D" parent="Props"]
+position = Vector2(80, 305)
+collision_layer = 1
+script = ExtResource("3_prop")
+prop_name = "Pintu Pulang ke Kos"
+prompt_text = "Pintu"
+prop_type = "door_office"
+
+[node name="Sprite2D" type="Sprite2D" parent="Props/DoorExit"]
+texture = ExtResource("10_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/DoorExit"]
+position = Vector2(0, 16)
+shape = SubResource("RectangleShape2D_door_exit")
+
+[node name="InteractArea" type="Area2D" parent="Props/DoorExit" groups=["interactable"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Props/DoorExit/InteractArea"]
+position = Vector2(0, -12)
+shape = SubResource("CircleShape2D_interact")
+
+[node name="PointLight2D" type="PointLight2D" parent="Props/DoorExit"]
+position = Vector2(0, -16)
+scale = Vector2(0.35, 0.35)
+color = Color(0.2, 1, 0.45, 0.7)
+energy = 0.75
+texture = ExtResource("ext_light_soft")
+
+[node name="PlayerRPG" parent="." instance=ExtResource("2_player")]
+position = Vector2(120, 270)
+scale = Vector2(1.5, 1.5)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+zoom = Vector2(2.5, 2.5)
+limit_left = 0
+limit_top = 0
+limit_right = 640
+limit_bottom = 360
+position_smoothing_enabled = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="RPGHUD" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_hud")
+
+[node name="Header" type="PanelContainer" parent="UI/RPGHUD"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 790.0
+offset_bottom = 44.0
+
+[node name="HBox" type="HBoxContainer" parent="UI/RPGHUD/Header"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DayLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "[HARI: 1]"
+
+[node name="CashLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1, 0.6, 1)
+text = "[DANA: Rp 250.000]"
+
+[node name="OutfitLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
+layout_mode = 2
+text = "[PAKAIAN: Seragam Teknisi]"
+
+[node name="ShowerLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
+layout_mode = 2
+text = "[LOKASI: Kantor NOC]"
+
+[node name="QuestLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
+text = "[MISI: Belum ada]"
+
+[node name="QuestModal" type="Control" parent="UI"]
+visible = false
+z_index = 60
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("13_qmodal")
+
+[node name="Overlay" type="ColorRect" parent="UI/QuestModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="Panel" parent="UI/QuestModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -280.0
+offset_right = 440.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("style_modal_panel")
+
+[node name="Title" type="Label" parent="UI/QuestModal/Panel"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 20.0
+offset_right = 800.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("font_header")
+theme_override_font_sizes/font_size = 18
+text = "PAPAN TUGAS TROUBLESHOOTING HARIAN"
+
+[node name="Scroll" type="ScrollContainer" parent="UI/QuestModal/Panel"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 64.0
+offset_right = 848.0
+offset_bottom = 490.0
+
+[node name="QuestList" type="VBoxContainer" parent="UI/QuestModal/Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="CloseBtn" type="Button" parent="UI/QuestModal/Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -54.0
+offset_right = 120.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "TUTUP PAPAN TUGAS"
+
+[node name="ShopModal" type="Control" parent="UI"]
+visible = false
+z_index = 60
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("14_smodal")
+
+[node name="Overlay" type="ColorRect" parent="UI/ShopModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="Panel" parent="UI/ShopModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -280.0
+offset_right = 440.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("style_modal_panel")
+
+[node name="Title" type="Label" parent="UI/ShopModal/Panel"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 20.0
+offset_right = 500.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("font_header")
+theme_override_font_sizes/font_size = 18
+text = "TOKO PERALATAN TEKNISI NOC"
+
+[node name="CashLabel" type="Label" parent="UI/ShopModal/Panel"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 20.0
+offset_right = -32.0
+offset_bottom = 54.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.3, 1, 0.4, 1)
+theme_override_fonts/font = ExtResource("font_header")
+theme_override_font_sizes/font_size = 15
+text = "SALDO TUNAI: Rp 250.000"
+horizontal_alignment = 2
+
+[node name="Scroll" type="ScrollContainer" parent="UI/ShopModal/Panel"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 64.0
+offset_right = 848.0
+offset_bottom = 490.0
+
+[node name="ItemContainer" type="VBoxContainer" parent="UI/ShopModal/Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="CloseBtn" type="Button" parent="UI/ShopModal/Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -54.0
+offset_right = 100.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "TUTUP TOKO"
+
+[node name="DialogueBox" type="Control" parent="UI"]
+z_index = 50
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_dialogue")
+
+[node name="Panel" type="Panel" parent="UI/DialogueBox"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -620.0
+offset_top = -260.0
+offset_right = 620.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = ExtResource("style_dialogue_panel")
+
+[node name="SpeakerBadge" type="PanelContainer" parent="UI/DialogueBox/Panel"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = -38.0
+offset_right = 320.0
+offset_bottom = -2.0
+theme_override_styles/panel = ExtResource("style_speaker_badge")
+
+[node name="SpeakerLabel" type="Label" parent="UI/DialogueBox/Panel/SpeakerBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_fonts/font = ExtResource("font_header")
+theme_override_font_sizes/font_size = 15
+text = "Nama Pembicara"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Portrait" type="TextureRect" parent="UI/DialogueBox/Panel"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 176.0
+offset_bottom = 176.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextLabel" type="RichTextLabel" parent="UI/DialogueBox/Panel"]
+layout_mode = 0
+offset_left = 196.0
+offset_top = 18.0
+offset_right = 1180.0
+offset_bottom = 175.0
+theme_override_fonts/normal_font = ExtResource("font_body")
+theme_override_fonts/bold_font = ExtResource("font_body")
+theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/bold_font_size = 18
+theme_override_constants/line_separation = 4
+bbcode_enabled = true
+text = "Isi teks percakapan RPG..."
+
+[node name="ContinueLabel" type="Label" parent="UI/DialogueBox/Panel"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -34.0
+offset_right = -24.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1.0, 0.86, 0.4, 0.9)
+theme_override_fonts/font = ExtResource("font_header")
+theme_override_font_sizes/font_size = 12
+text = "[ E / SPASI v ]"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ChoiceContainer" type="VBoxContainer" parent="UI/DialogueBox"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -270.0
+offset_right = 250.0
+offset_bottom = -265.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="FadeRect" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
