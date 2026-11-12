@@ -171,10 +171,35 @@ var pair_texture_rects: Dictionary = {}
 var stage1_bundle_img: TextureRect
 var _s1_slot_rows: Array = []
 var _s1_ppanels: Array = []
+var _s1_canvas: Control = null
+# Fan kawat tahap 1: satu kanvas prosedural, kabel kusut keluar dari ujung jaket.
+var _s1_wirecanvas: Control = null
+var _s1_scrub_acc: float = 0.0
+var _s1_last_pos: Vector2 = Vector2.ZERO
+var _s1_active_idx: int = -1
+const S1_SCRUB_TARGET := 74.0
+const S1_END := Vector2(144, 125)
+const S1_LEN := 246.0
+const S1_CHIP_X := 414.0
+const S1_CHIP_Y: Array = [30.0, 76.0, 122.0, 168.0]
+const S1_PAIRS: Array = [
+	{"key": "orange", "col": Color(0.95, 0.55, 0.18), "short": "ORA"},
+	{"key": "green", "col": Color(0.30, 0.82, 0.38), "short": "HIJ"},
+	{"key": "blue", "col": Color(0.22, 0.60, 0.94), "short": "BIR"},
+	{"key": "brown", "col": Color(0.72, 0.50, 0.28), "short": "CKL"},
+]
+const S1_ANGLES: Array = [-0.38, -0.13, 0.13, 0.38]
+const S1_BOW: Array = [-9.0, 13.0, -11.0, 8.0]
+const S1_JIT: Array = [Vector2(3, -4), Vector2(-3, 5), Vector2(4, -3), Vector2(-3, 4)]
 var _s1_wires: Control
 var _s1_bundle: Control
 var _s1_inset: Control
 var _s1_dock: Control = null
+var _s1_scale: float = 1.0
+var _s1_stage: Control = null
+var _s1_cut_base_x: float = 404.0
+var _s1_px_per_mm: float = 8.0
+var _s1_strip_home: Vector2 = Vector2(26, 258)
 
 # Step 1 Interactive Mouse & Visual Nodes
 var is_stripper_held: bool = false
@@ -649,9 +674,9 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	lbl_step1_cable_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	top_row.add_child(lbl_step1_cable_status)
 
-	# Canvas Visual Matras Kerja ESD - TAMPILAN ZOOM 4x (Height 428px)
+	# Canvas Visual Matras Kerja ESD - tinggi mengikuti sisa jendela (tidak dipotong)
 	var canvas_panel = Panel.new()
-	canvas_panel.custom_minimum_size = Vector2(0, 440)
+	canvas_panel.custom_minimum_size = Vector2(0, 320)
 	canvas_panel.resized.connect(_layout_stage1_canvas)
 	canvas_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var cp_style = StyleBoxFlat.new()
@@ -663,6 +688,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 
 	var SDIR = "res://assets/sprites/workbench/stage1/"
 	var SDIR_TOOLS = TOOLS_DIR
+	_s1_canvas = canvas_panel
 
 	# Matras Kerja ESD Background
 	var mat_bg = TextureRect.new()
@@ -686,17 +712,22 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	lbl_mat_gesture_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	canvas_panel.add_child(lbl_mat_gesture_hint)
 
-	# Kabel UTP tampak ZOOM (jaket + 4 lilitan di ujung terpotong)
+	# Kabel UTP masuk dari tepi kiri, jaket berakhir di x=144 (zoom 1.6x -> detail PVC jelas).
+	# Tekstur sumber = jaket utuh, jadi urat TIDAK mungkin terlihat sebelum dipotong.
 	cable_img = TextureRect.new()
-	cable_img.position = Vector2(16, 34)
-	cable_img.size = Vector2(500, 208)
+	cable_img.position = Vector2(-8, 42)
+	cable_img.size = Vector2(152, 125)
 	cable_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	cable_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var tex_cable = load(SDIR + "utp_cable_zoom.png")
+	cable_img.stretch_mode = TextureRect.STRETCH_SCALE
+	var tex_cable = load(SDIR + "utp_cable_uncut.png")
 	if not tex_cable:
-		tex_cable = load("res://assets/sprites/workbench/utp_cable_bundle.png")
+		tex_cable = load(SDIR + "utp_cable_zoom.png")
 	if tex_cable:
-		cable_img.texture = tex_cable
+		# 95 px sumber x 1.6 = 152 px tampil, 78 px x 1.6 = 125 px tampil.
+		var at_cable := AtlasTexture.new()
+		at_cable.atlas = tex_cable
+		at_cable.region = Rect2(60, 84, 95, 78)
+		cable_img.texture = at_cable
 	canvas_panel.add_child(cable_img)
 
 	# Garis potong 24 mm di atas jaket
@@ -730,106 +761,28 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	exposed_jacket_crop.visible = false
 	canvas_panel.add_child(exposed_jacket_crop)
 
-	# Panel LUP 4x: pembesaran ujung jaket & 4 lilitan
-	var inset_panel = Panel.new()
-	_s1_inset = inset_panel
-	inset_panel.position = Vector2(812, 34)
-	inset_panel.size = Vector2(336, 208)
-	var ip_style = StyleBoxFlat.new()
-	ip_style.bg_color = Color(0.04, 0.06, 0.09, 0.96)
-	ip_style.border_color = Color(0.28, 0.34, 0.44, 1.0)
-	ip_style.set_corner_radius_all(5)
-	inset_panel.add_theme_stylebox_override("panel", ip_style)
-	canvas_panel.add_child(inset_panel)
-
-	var ins_lbl = Label.new()
-	ins_lbl.position = Vector2(10, 6)
-	ins_lbl.size = Vector2(316, 18)
-	ins_lbl.text = "LUP 4x: JAKET & LILITAN"
-	ins_lbl.add_theme_font_size_override("font_size", 11)
-	ins_lbl.add_theme_color_override("font_color", Color(0.72, 0.82, 0.95))
-	inset_panel.add_child(ins_lbl)
-
-	var lens_tex = TextureRect.new()
-	lens_tex.position = Vector2(16, 30)
-	lens_tex.size = Vector2(304, 162)
-	lens_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	lens_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var atl = AtlasTexture.new()
-	var zoom_tex = load(SDIR + "utp_cable_zoom.png")
-	if zoom_tex:
-		atl.atlas = zoom_tex
-		# region 200x106 = rasio 1.89, sama dengan rect 324x172 -> tidak gepeng
-		atl.region = Rect2(430, 70, 200, 106)
-		lens_tex.texture = atl
-	inset_panel.add_child(lens_tex)
-
-	var ins_lupe = TextureRect.new()
-	ins_lupe.position = Vector2(286, 144)
-	ins_lupe.size = Vector2(44, 44)
-	ins_lupe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ins_lupe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ins_lupe.modulate = Color(1, 1, 1, 1)
-	var tex_lupe = load(SDIR + "tool_magnifier.png")
-	if tex_lupe:
-		ins_lupe.texture = tex_lupe
-	inset_panel.add_child(ins_lupe)
+	# Panel LUP 4x DIHAPUS: duplikat HUD dari kabel yang sudah dizoom 1.6x (info ganda).
+	_s1_inset = null
 
 	# Kontainer Wires & Pasang Kawat (Visible saat terkupas)
 	wires_container = Control.new()
-	wires_container.position = Vector2(16, 34)
-	wires_container.size = Vector2(500, 208)
+	wires_container.position = Vector2.ZERO
+	wires_container.size = Vector2(520, 336)
 	_s1_wires = wires_container
 	wires_container.visible = false
 	wires_container.mouse_filter = Control.MOUSE_FILTER_PASS
 	canvas_panel.add_child(wires_container)
 
-	# 4 Pasangan Kawat (SPRITE nyata: terpilin -> terurai) & Interaktif di Matras
-	var pair_colors = [
-		{"key": "orange", "name": "ORANYE", "c1": Color(1.0, 0.45, 0.0)},
-		{"key": "green", "name": "HIJAU", "c1": Color(0.15, 0.75, 0.3)},
-		{"key": "blue", "name": "BIRU", "c1": Color(0.15, 0.55, 1.0)},
-		{"key": "brown", "name": "COKELAT", "c1": Color(0.72, 0.50, 0.28)}
-	]
-	for idx in range(pair_colors.size()):
-		var pinfo = pair_colors[idx]
-		var py = 6 + idx * 40
-		var ppanel = Panel.new()
-		ppanel.position = Vector2(206, py)
-		ppanel.size = Vector2(282, 40)
-		_s1_ppanels.append(ppanel)
-		var sb_p = StyleBoxFlat.new()
-		sb_p.bg_color = Color(0.10, 0.14, 0.20, 0.45)
-		sb_p.border_color = pinfo["c1"].darkened(0.15)
-		sb_p.border_width_left = 2
-		sb_p.border_width_top = 1
-		sb_p.border_width_bottom = 1
-		sb_p.border_width_right = 1
-		sb_p.set_corner_radius_all(3)
-		ppanel.add_theme_stylebox_override("panel", sb_p)
-		ppanel.mouse_filter = Control.MOUSE_FILTER_STOP
-		ppanel.gui_input.connect(_on_pair_scrub_input.bind(pinfo["key"]))
-		wires_container.add_child(ppanel)
-		pair_visual_nodes[pinfo["key"]] = ppanel
-
-		var pspr = TextureRect.new()
-		pspr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		pspr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pspr.stretch_mode = TextureRect.STRETCH_SCALE
-		var ptex = load(SDIR + "pair_%s_twisted.png" % pinfo["key"])
-		if ptex:
-			pspr.texture = ptex
-		ppanel.add_child(pspr)
-		pair_texture_rects[pinfo["key"] + "_mat"] = pspr
-
-		var plbl = Label.new()
-		plbl.position = Vector2(8, 8)
-		plbl.text = "%s" % pinfo["name"]
-		plbl.add_theme_font_size_override("font_size", 11)
-		plbl.add_theme_color_override("font_color", pinfo["c1"].lightened(0.35))
-		plbl.add_theme_constant_override("outline_size", 2)
-		plbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
-		ppanel.add_child(plbl)
+	# 4 Pasangan Kawat: digambar prosedural di kanvas (bukan kartu HUD)
+	# Kabel kusut keluar dari ujung jaket, diurai dengan mengusap pointer.
+	_s1_wirecanvas = Control.new()
+	_s1_wirecanvas.position = Vector2.ZERO
+	_s1_wirecanvas.size = Vector2(520, 336)
+	_s1_wirecanvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	_s1_wirecanvas.visible = false
+	_s1_wirecanvas.draw.connect(_draw_s1_wires)
+	_s1_wirecanvas.gui_input.connect(_on_s1_scrub_input)
+	canvas_panel.add_child(_s1_wirecanvas)
 
 	# Hasil akhir: 8 kawat jumper sejajar (muncul setelah disisir)
 	var bundle_img = TextureRect.new()
@@ -861,67 +814,8 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	cable_comb_img.gui_input.connect(_on_comb_scrub_input)
 	wires_container.add_child(cable_comb_img)
 
-	# RAK ALAT (toolbelt) - semua alat tampak seperti alat asli
-	var tb_dock = Panel.new()
-	tb_dock.position = Vector2(16, 344)
-	tb_dock.size = Vector2(1148, 158)
-	var tb_style = StyleBoxFlat.new()
-	tb_style.bg_color = Color(0.11, 0.13, 0.17, 0.96)
-	tb_style.border_color = Color(0.26, 0.31, 0.40, 1.0)
-	tb_style.set_corner_radius_all(6)
-	tb_dock.add_theme_stylebox_override("panel", tb_style)
-	canvas_panel.add_child(tb_dock)
-	_s1_dock = tb_dock
-	tb_dock.visible = false
-
-	var tb_lbl = Label.new()
-	tb_lbl.position = Vector2(10, 4)
-	tb_lbl.size = Vector2(824, 18)
-	tb_lbl.text = "RAK ALAT"
-	tb_lbl.add_theme_font_size_override("font_size", 11)
-	tb_lbl.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
-	tb_lbl.add_theme_constant_override("outline_size", 1)
-	tb_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	tb_dock.add_child(tb_lbl)
-
-	var slot_defs = [
-		{"x": 10, "spr": "tool_stripper_idle.png", "cap": "1. STRIPPER - KUPAS JAKET"},
-		{"x": 296, "spr": "tool_flush_cutter_idle.png", "cap": "2. TANG POTONG - POTONG RATA"},
-		{"x": 582, "spr": "tool_crimper_idle.png", "cap": "3. KRIMPER - PRESS RATCHET"},
-		{"x": 868, "spr": "tool_wire_comb_idle.png", "cap": "4. SISIR - SISIR KAWAT"}
-	]
-	for sd in slot_defs:
-		var slot = Panel.new()
-		slot.position = Vector2(sd["x"], 24)
-		slot.size = Vector2(272, 126)
-		var sl_style = StyleBoxFlat.new()
-		sl_style.bg_color = Color(0.06, 0.08, 0.11, 0.85)
-		sl_style.border_color = Color(0.22, 0.27, 0.35, 1.0)
-		sl_style.set_corner_radius_all(5)
-		slot.add_theme_stylebox_override("panel", sl_style)
-		tb_dock.add_child(slot)
-
-		var sl_spr = TextureRect.new()
-		sl_spr.position = Vector2(16, 6)
-		sl_spr.size = Vector2(240, 84)
-		sl_spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		sl_spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var stex = load(SDIR_TOOLS + sd["spr"])
-		if stex:
-			sl_spr.texture = stex
-		slot.add_child(sl_spr)
-
-		var sl_cap = Label.new()
-		sl_cap.position = Vector2(8, 94)
-		sl_cap.size = Vector2(256, 28)
-		sl_cap.text = sd["cap"]
-		sl_cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		sl_cap.add_theme_font_size_override("font_size", 10)
-		sl_cap.add_theme_color_override("font_color", Color(0.78, 0.84, 0.92))
-		sl_cap.add_theme_constant_override("outline_size", 1)
-		sl_cap.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		slot.add_child(sl_cap)
-		_s1_slot_rows.append({"panel": slot, "spr": sl_spr, "cap": sl_cap})
+	# RAK ALAT lama (4 slot) DIHAPUS: panel itu `visible=false` permanen = HUD mati tanpa fungsi.
+	# Alat yang benar-benar dipakai (stripper) tetap ada di baris bawah kanvas.
 
 	# Penanda tangan: alat aktif menunggu diambil
 	hand_tip = TextureRect.new()
@@ -969,17 +863,51 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	pb_comb_scrub.add_theme_stylebox_override("fill", sb_pb)
 	canvas_panel.add_child(pb_comb_scrub)
 
+	# --- Panggung berskala: semua elemen kanvas di dalam SATU container ---
+	# Layout responsif + zoom seragam (bukan koordinat absolut yang meledak di resolusi lain).
+	_s1_stage = Control.new()
+	_s1_stage.custom_minimum_size = Vector2(520, 336)
+	_s1_stage.size = Vector2(520, 336)
+	_s1_stage.mouse_filter = Control.MOUSE_FILTER_PASS
+	canvas_panel.add_child(_s1_stage)
+	for n in [lbl_mat_gesture_hint, cable_img, cut_line, cut_lbl, exposed_jacket_crop,
+			wires_container, _s1_wirecanvas, hand_tip, stripper_img, pb_comb_scrub]:
+		if n and n.get_parent() == canvas_panel:
+			canvas_panel.remove_child(n)
+			_s1_stage.add_child(n)
+
+	# Koordinat desain (tetap) di dalam panggung 520x336
+	lbl_mat_gesture_hint.position = Vector2(6, 0)
+	lbl_mat_gesture_hint.size = Vector2(508, 18)
+	cable_img.position = Vector2(-8, 62)
+	cable_img.size = Vector2(152, 125)
+	# lokal == ruang panggung (520x336) supaya hit-test usap cocok dengan gambar
+	wires_container.position = Vector2.ZERO
+	wires_container.size = Vector2(520, 336)
+	_s1_wirecanvas.position = Vector2.ZERO
+	_s1_wirecanvas.size = Vector2(520, 336)
+	cut_line.position = Vector2(144, 64)
+	cut_line.size = Vector2(2, 122)
+	cut_lbl.position = Vector2(54, 194)
+	cut_lbl.size = Vector2(180, 14)
+	exposed_jacket_crop.position = Vector2(326, 190)
+	exposed_jacket_crop.size = Vector2(84, 128)
+	stripper_img.position = _s1_strip_home
+	stripper_img.size = Vector2(168, 60)
+	stripper_img.pivot_offset = Vector2(84, 30)
+	pb_comb_scrub.position = Vector2(206, 244)
+	pb_comb_scrub.size = Vector2(320, 12)
+	hand_tip.position = Vector2(150, 96)
+
 	# --- 1. Sub-Mekanik: Kalibrasi Kedalaman Kupas ---
 	var gauge_panel = Panel.new()
-	gauge_panel.custom_minimum_size = Vector2(0, 68)
+	gauge_panel.custom_minimum_size = Vector2(0, 52)
 	var gp_style = StyleBoxFlat.new()
 	gp_style.bg_color = Color(0.08, 0.10, 0.14, 0.9)
 	gp_style.border_color = Color(0.20, 0.24, 0.30, 1.0)
 	gp_style.set_corner_radius_all(6)
 	gauge_panel.add_theme_stylebox_override("panel", gp_style)
 	lp_vbox.add_child(gauge_panel)
-	gauge_panel.visible = false
-	gauge_panel.custom_minimum_size = Vector2(0, 0)
 
 	var gp_hbox = HBoxContainer.new()
 	gp_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1048,7 +976,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 
 	# --- 2. Sub-Mekanik: Rotary Stripper (Putar 360 Derajat via Mouse) ---
 	var rot_panel = Panel.new()
-	rot_panel.custom_minimum_size = Vector2(0, 68)
+	rot_panel.custom_minimum_size = Vector2(0, 52)
 	var rp_style = StyleBoxFlat.new()
 	rp_style.bg_color = Color(0.08, 0.10, 0.14, 0.9)
 	rp_style.border_color = Color(0.20, 0.24, 0.30, 1.0)
@@ -1098,138 +1026,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	lbl_stripper_rot_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	rot_hbox.add_child(lbl_stripper_rot_status)
 
-	# --- 3. Sub-Mekanik: Penguraian 4 Twisted Pairs ---
-	var pairs_panel = Panel.new()
-	pairs_panel.custom_minimum_size = Vector2(0, 180)
-	var pp_style = StyleBoxFlat.new()
-	pp_style.bg_color = Color(0.08, 0.10, 0.14, 0.9)
-	pp_style.border_color = Color(0.20, 0.24, 0.30, 1.0)
-	pp_style.set_corner_radius_all(6)
-	pairs_panel.add_theme_stylebox_override("panel", pp_style)
-	lp_vbox.add_child(pairs_panel)
-
-	var pp_vbox = VBoxContainer.new()
-	pp_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	pp_vbox.offset_left = 14
-	pp_vbox.offset_top = 10
-	pp_vbox.offset_right = -14
-	pp_vbox.offset_bottom = -10
-	pp_vbox.add_theme_constant_override("separation", 10)
-	pairs_panel.add_child(pp_vbox)
-
-	var pair_title_row = HBoxContainer.new()
-	pp_vbox.add_child(pair_title_row)
-
-	var lbl_pairs_title = Label.new()
-	lbl_pairs_title.text = "2. URAI 4 PASANG LILITAN (TWISTED PAIRS):"
-	lbl_pairs_title.add_theme_font_size_override("font_size", 15)
-	lbl_pairs_title.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
-	lbl_pairs_title.add_theme_constant_override("outline_size", 1)
-	lbl_pairs_title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	pair_title_row.add_child(lbl_pairs_title)
-
-	var pt_spacer = Control.new()
-	pt_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pair_title_row.add_child(pt_spacer)
-
-	var scrub_badge = Label.new()
-	scrub_badge.text = "USAP BOLAK-BALIK UNTUK MENGURAI"
-	scrub_badge.add_theme_font_size_override("font_size", 12)
-	scrub_badge.add_theme_color_override("font_color", Color(0.22, 0.74, 0.97))
-	scrub_badge.add_theme_constant_override("outline_size", 1)
-	scrub_badge.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	pair_title_row.add_child(scrub_badge)
-
-	var pair_grid = HBoxContainer.new()
-	pair_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pair_grid.add_theme_constant_override("separation", 12)
-	pp_vbox.add_child(pair_grid)
-
-	pair_status_labels.clear()
-	pair_cards.clear()
-	pair_progress_bars.clear()
-	pair_hint_labels.clear()
-
-	var pair_defs = [
-		{"key": "orange", "name": "PASANG 1: ORANYE", "col": Color(0.92, 0.45, 0.15), "bg": Color(0.18, 0.12, 0.08)},
-		{"key": "green", "name": "PASANG 2: HIJAU", "col": Color(0.18, 0.75, 0.35), "bg": Color(0.08, 0.16, 0.10)},
-		{"key": "blue", "name": "PASANG 3: BIRU", "col": Color(0.25, 0.55, 0.95), "bg": Color(0.08, 0.12, 0.20)},
-		{"key": "brown", "name": "PASANG 4: COKELAT", "col": Color(0.70, 0.42, 0.20), "bg": Color(0.16, 0.10, 0.06)}
-	]
-
-	for p in pair_defs:
-		var p_card = Panel.new()
-		p_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		p_card.mouse_filter = Control.MOUSE_FILTER_PASS
-		var p_k = p["key"]
-		p_card.gui_input.connect(_on_pair_scrub_input.bind(p_k))
-
-		var pc_style = StyleBoxFlat.new()
-		pc_style.bg_color = p["bg"]
-		pc_style.border_color = p["col"].darkened(0.3)
-		pc_style.border_width_left = 2
-		pc_style.border_width_top = 2
-		pc_style.border_width_right = 2
-		pc_style.border_width_bottom = 2
-		pc_style.set_corner_radius_all(6)
-		p_card.add_theme_stylebox_override("panel", pc_style)
-		pair_grid.add_child(p_card)
-		pair_cards[p["key"]] = p_card
-
-		var pc_vbox = VBoxContainer.new()
-		pc_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-		pc_vbox.offset_left = 8
-		pc_vbox.offset_top = 8
-		pc_vbox.offset_right = -8
-		pc_vbox.offset_bottom = -8
-		pc_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-		pc_vbox.add_theme_constant_override("separation", 6)
-		p_card.add_child(pc_vbox)
-
-		var p_lbl = Label.new()
-		p_lbl.text = p["name"]
-		p_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		p_lbl.add_theme_font_size_override("font_size", 14)
-		p_lbl.add_theme_color_override("font_color", p["col"])
-		p_lbl.add_theme_constant_override("outline_size", 1)
-		p_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		pc_vbox.add_child(p_lbl)
-
-		var pair_spr = TextureRect.new()
-		pair_spr.custom_minimum_size = Vector2(0, 24)
-		pair_spr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pair_spr.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-		pair_spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var spr_tex = load("res://assets/sprites/workbench/wire_pair_%s_twisted.png" % p["key"])
-		if spr_tex:
-			pair_spr.texture = spr_tex
-		pc_vbox.add_child(pair_spr)
-		pair_texture_rects[p["key"]] = pair_spr
-
-		var stat_lbl = Label.new()
-		stat_lbl.text = "Lilitan Rapat"
-		stat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stat_lbl.add_theme_font_size_override("font_size", 13)
-		stat_lbl.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
-		pc_vbox.add_child(stat_lbl)
-		pair_status_labels[p["key"]] = stat_lbl
-
-		var pb_pair = ProgressBar.new()
-		pb_pair.custom_minimum_size = Vector2(0, 14)
-		pb_pair.max_value = 3.0
-		pb_pair.value = float(pair_untwist_counts.get(p["key"], 0))
-		pb_pair.show_percentage = false
-		var pb_pair_bg = StyleBoxFlat.new()
-		pb_pair_bg.bg_color = Color(0.04, 0.05, 0.07)
-		pb_pair_bg.set_corner_radius_all(3)
-		var pb_pair_fg = StyleBoxFlat.new()
-		pb_pair_fg.bg_color = p["col"]
-		pb_pair_fg.set_corner_radius_all(3)
-		pb_pair.add_theme_stylebox_override("background", pb_pair_bg)
-		pb_pair.add_theme_stylebox_override("fill", pb_pair_fg)
-		pc_vbox.add_child(pb_pair)
-		pair_progress_bars[p["key"]] = pb_pair
-
+	# --- 3. Sub-Mekanik: Penguraian 4 Twisted Pairs (kini digambar di kanvas, tanpa HUD kartu) ---
 
 	# --- 4. Sub-Mekanik: Pelurusan & Transisi Tahap 2 ---
 	var btm_hbox = HBoxContainer.new()
@@ -1409,6 +1206,11 @@ func _on_rotate_stripper_pressed() -> void:
 		# Reveal wires container & slide removed PVC sleeve (tetap tampak di matras)
 		if wires_container:
 			wires_container.visible = true
+		if cable_img:
+			cable_img.visible = false
+		if _s1_wirecanvas:
+			_s1_wirecanvas.visible = true
+			_s1_wirecanvas.queue_redraw()
 		if exposed_jacket_crop:
 			exposed_jacket_crop.visible = true
 			if is_inside_tree():
@@ -1573,6 +1375,8 @@ func _on_untwist_pair_pressed(pair_key: String) -> void:
 
 	_check_all_pairs_untwisted()
 	_update_step1_telemetry()
+	if _s1_wirecanvas:
+		_s1_wirecanvas.queue_redraw()
 
 func _on_untwist_all_quick_pressed() -> void:
 	if not is_stripped:
@@ -1706,6 +1510,8 @@ func _on_straighten_wires_pressed() -> void:
 		cable_comb_img.visible = false
 	for pk in pair_visual_nodes:
 		pair_visual_nodes[pk].visible = false
+	if _s1_wirecanvas:
+		_s1_wirecanvas.visible = false
 	if stage1_bundle_img:
 		stage1_bundle_img.visible = true
 
@@ -1725,6 +1531,154 @@ func _set_pair_mat_sprite(pair_key: String) -> void:
 		var tex = load("res://assets/sprites/workbench/stage1/pair_%s_untwisted.png" % pair_key)
 		if tex:
 			tr.texture = tex
+
+# ---------- Tahap 1: kanvas prosedural 4 pasangan kusut ----------
+func _s1_prog(i: int) -> float:
+	var k: String = S1_PAIRS[i]["key"]
+	return clampf(float(pair_untwist_counts.get(k, 0)) / 3.0, 0.0, 1.0)
+
+func _s1_path(i: int, t: float) -> Vector3:
+	# Vector3(x, y, un-used); arah tegak lurus dihitung terpisah
+	var pv := _s1_prog(i)
+	var spare := 1.0 - pv * 0.72
+	var ang: float = float(S1_ANGLES[i]) * spare
+	var bow: float = float(S1_BOW[i]) * (1.0 - pv) * spare * 0.5
+	var jit: Vector2 = S1_JIT[i] * (1.0 - pv)
+	var nx := cos(ang)
+	var ny := sin(ang)
+	var bo := sin(PI * t) * bow
+	return Vector3(
+		S1_END.x + nx * S1_LEN * t - ny * bo + jit.x * t,
+		S1_END.y + ny * S1_LEN * t + nx * bo + jit.y * t,
+		ang)
+
+func _s1_wire(i: int, side: int, t: float) -> Vector2:
+	var pt := _s1_path(i, t)
+	var pv := _s1_prog(i)
+	var amp := 15.0 * (1.0 - pv * 0.88)
+	var frq := (1.0 - pv) * 5.0
+	var off := sin(t * frq * TAU + i * 1.7) * amp * float(side)
+	# tegak lurus terhadap sudut jalur
+	var nx := -sin(pt.z)
+	var ny := cos(pt.z)
+	return Vector2(pt.x + nx * off, pt.y + ny * off)
+
+func _draw_s1_wires() -> void:
+	if _s1_wirecanvas == null:
+		return
+	var cv := _s1_wirecanvas
+	# Jaket PVC = sprite `utp_cable_uncut.png` (cable_img), bukan gambar prosedural.
+	# Di sini hanya urat/kawat yang keluar dari ujung jaket.
+	var font := ThemeDB.fallback_font
+
+	# Pasangan belum selesai: gambar lilitan; selesai: dua garis lurus
+	for i in range(4):
+		var col: Color = S1_PAIRS[i]["col"]
+		var done := _s1_prog(i) >= 1.0
+		if done:
+			var a: float = float(S1_ANGLES[i]) * 0.28
+			var nx := cos(a)
+			var ny := sin(a)
+			var px := -ny
+			var py := nx
+			for s in [1, -1]:
+				var off := float(s) * 3.0
+				var c2 := Color(0.95, 0.95, 0.95) if s > 0 else col
+				var prev := Vector2.ZERO
+				for n in range(21):
+					var t := float(n) / 20.0
+					var pv2 := Vector2(S1_END.x + nx * S1_LEN * t + px * off,
+						S1_END.y + ny * S1_LEN * t + py * off)
+					if n > 0:
+						cv.draw_line(prev, pv2, c2, 5.5, true)
+					prev = pv2
+		else:
+			for s in [1, -1]:
+				var c3 := Color(0.95, 0.95, 0.95) if s > 0 else col
+				var prev2 := Vector2.ZERO
+				for n in range(49):
+					var t2 := float(n) / 48.0
+					var wp := _s1_wire(i, s, t2)
+					if n > 0:
+						cv.draw_line(prev2, wp, c3, 5.5, true)
+					prev2 = wp
+
+	# Busur progres pasangan yang sedang diusap
+	if _s1_active_idx >= 0 and _s1_prog(_s1_active_idx) < 1.0:
+		var w := _s1_wire(_s1_active_idx, 1, 0.55)
+		var pv3 := _s1_prog(_s1_active_idx)
+		var col2: Color = S1_PAIRS[_s1_active_idx]["col"]
+		cv.draw_arc(w, 22.0, -PI * 0.5, -PI * 0.5 + pv3 * TAU, 32, col2, 4.0, true)
+		cv.draw_arc(w, 22.0, 0.0, TAU, 32, Color(1, 1, 1, 0.18), 1.5, true)
+
+	# Chip label: kolom kanan + garis penunjuk
+	for i in range(4):
+		var e := _s1_wire(i, 1, 1.0)
+		var done2 := _s1_prog(i) >= 1.0
+		var col3: Color = S1_PAIRS[i]["col"]
+		var cy: float = clampf(e.y, 40.0, 176.0)
+		var ax := e.x - 6.0
+		cv.draw_line(Vector2(ax, e.y), Vector2(S1_CHIP_X - 6.0, cy), Color(0.58, 0.63, 0.70, 0.4), 1.5)
+		cv.draw_circle(Vector2(ax, e.y), 4.0, col3)
+		var lbl: String = "%s %d/3" % [S1_PAIRS[i]["short"], pair_untwist_counts.get(S1_PAIRS[i]["key"], 0)]
+		if done2:
+			lbl = "%s ✓" % S1_PAIRS[i]["short"]
+		var tw := font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var bx := S1_CHIP_X
+		var by: float = float(S1_CHIP_Y[i]) - 9.0
+		cv.draw_rect(Rect2(bx - 5, by, tw + 10, 18), Color(0.035, 0.05, 0.07, 0.92))
+		cv.draw_rect(Rect2(bx - 5, by, tw + 10, 18), Color(1, 1, 1, 0.14), false, 1.0)
+		cv.draw_string(font, Vector2(bx, by + 13), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
+			Color(0.30, 0.85, 0.40) if done2 else col3)
+
+func _s1_find_pair(mx: float, my: float) -> int:
+	var best := -1
+	var bd := 16.0
+	for i in range(4):
+		if _s1_prog(i) >= 1.0:
+			continue
+		for n in range(41):
+			var t := float(n) / 40.0
+			var w := _s1_wire(i, 1, t)
+			var d := Vector2(w.x - mx, w.y - my).length()
+			if d < bd:
+				bd = d
+				best = i
+	return best
+
+func _on_s1_scrub_input(event: InputEvent) -> void:
+	if not is_stripped or is_straightened:
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				var i := _s1_find_pair(event.position.x, event.position.y)
+				if i >= 0:
+					_s1_active_idx = i
+					_s1_scrub_acc = 0.0
+					_s1_last_pos = event.position
+					Input.set_default_cursor_shape(Input.CURSOR_DRAG)
+					_s1_wirecanvas.queue_redraw()
+			else:
+				_s1_active_idx = -1
+				_s1_scrub_acc = 0.0
+				Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+				_s1_wirecanvas.queue_redraw()
+	elif event is InputEventMouseMotion:
+		if _s1_active_idx < 0:
+			return
+		var cur: Vector2 = event.position
+		_s1_scrub_acc += (cur - _s1_last_pos).length()
+		_s1_last_pos = cur
+		if _s1_scrub_acc >= S1_SCRUB_TARGET:
+			_s1_scrub_acc = 0.0
+			var key: String = S1_PAIRS[_s1_active_idx]["key"]
+			if pair_untwist_counts.get(key, 0) < 3:
+				_on_untwist_pair_pressed(key)
+				_s1_wirecanvas.queue_redraw()
+			if pair_untwist_counts.get(key, 0) >= 3:
+				_s1_active_idx = -1
+				Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 func _update_step1_telemetry() -> void:
 	if lbl_telemetry_len:
@@ -1756,10 +1710,9 @@ func _on_strip_jacket_pressed() -> void:
 		pb_stripper_rotation.value = 100.0
 	if pb_comb_scrub:
 		pb_comb_scrub.value = 0.0
-	if wires_container:
-		wires_container.visible = true
-	for pk in pair_visual_nodes:
-		pair_visual_nodes[pk].mouse_filter = Control.MOUSE_FILTER_STOP
+	if _s1_wirecanvas:
+		_s1_wirecanvas.visible = true
+		_s1_wirecanvas.queue_redraw()
 	if lbl_step1_cable_status:
 		lbl_step1_cable_status.text = "Jaket Terkupas 24.0 mm"
 		lbl_step1_cable_status.add_theme_color_override("font_color", Color(0.25, 0.90, 0.35))
@@ -2056,6 +2009,7 @@ func _build_step2_sort_and_cut(parent: Control) -> void:
 	btn_step2_next.disabled = true
 	_style_industrial_button(btn_step2_next, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
 	btn_step2_next.pressed.connect(func(): _switch_step(3))
+	_add_cta_spacer(lp_vbox)
 	lp_vbox.add_child(btn_step2_next)
 
 	# Panel Kanan: Analisis Real-Time & Diagram
@@ -2158,98 +2112,25 @@ func _build_step2_sort_and_cut(parent: Control) -> void:
 	ref_row.add_child(ref_text)
 
 func _layout_stage1_canvas() -> void:
-	if _s1_dock == null or _s1_inset == null or _s1_dock.get_parent() == null:
+	# Satu-satunya sumber layout: skala panggung desain 520x292 agar PAS di kanvas.
+	# Tidak ada koordinat absolut yang bisa meledak keluar kanvas (bug HUD kepotong/mengambang).
+	if _s1_stage == null or _s1_canvas == null:
 		return
-	var canvas: Control = _s1_dock.get_parent() as Control
-	var w: float = canvas.size.x
-	var h: float = canvas.size.y
-	if w < 600.0:
+	var w: float = _s1_canvas.size.x
+	var h: float = _s1_canvas.size.y
+	if w < 100.0 or h < 60.0:
 		return
-
-	# --- Geometri per varian (koordinat kanvas-lokal, sumber kebenaran anti-tumpang) ---
-	var dock_r: Rect2
-	var inset_r: Rect2
-	var mat_r: Rect2
-	var gesture_r: Rect2
-	var cut_r: Rect2
-	var cutlbl_r: Rect2
-	var strip_r: Rect2
-	var pb_r: Rect2
-	var hand_r: Rect2
-	var pairs: Array = []   # Rect2 absolut tiap ppanel
-	var slot_cell: Vector2
-
-	# --- Geometri varian B (OVERCOOKED) ---
-	dock_r = Rect2(268, 30, 1288, 104)
-	mat_r = Rect2(470, 142, 500, 208)
-	inset_r = Rect2(986, 142, 336, 208)
-	gesture_r = Rect2(470, 8, 500, 16)
-	strip_r = Rect2(16, 388, 168, 60)
-	pb_r = Rect2(200, 392, 260, 20)
-	hand_r = Rect2(890, 162, 34, 34)
-	slot_cell = Vector2((1288.0 - 24.0) / 4.0, 84.0)
-	pairs = [Rect2(470, 356, 246, 42), Rect2(724, 356, 246, 42),
-	         Rect2(470, 400, 246, 42), Rect2(724, 400, 246, 42)]
-
-	cut_r = Rect2(mat_r.position.x + 388.0, mat_r.position.y + 16.0, 2, 166)
-	cutlbl_r = Rect2(mat_r.position.x + 314.0, mat_r.position.y + 172.0, 180, 16)
-
-	# --- Terapkan posisi ---
-	_s1_dock.position = dock_r.position
-	_s1_dock.size = dock_r.size
-	_s1_inset.position = inset_r.position
-	_s1_inset.size = inset_r.size
-
-	if cable_img:
-		cable_img.position = mat_r.position
-		cable_img.size = mat_r.size
-	if _s1_wires:
-		_s1_wires.position = mat_r.position
-		_s1_wires.size = mat_r.size
-	if cut_line:
-		cut_line.position = cut_r.position
-		cut_line.size = cut_r.size
-	if cut_lbl:
-		cut_lbl.position = cutlbl_r.position
-		cut_lbl.size = cutlbl_r.size
-	if lbl_mat_gesture_hint:
-		lbl_mat_gesture_hint.position = gesture_r.position
-		lbl_mat_gesture_hint.size = gesture_r.size
-	if stripper_img:
-		stripper_img.position = strip_r.position
-		stripper_img.size = strip_r.size
-	if pb_comb_scrub:
-		pb_comb_scrub.position = pb_r.position
-		pb_comb_scrub.size = pb_r.size
-	if hand_tip:
-		hand_tip.position = hand_r.position
-		hand_tip.size = hand_r.size
-
-	# pasangan kawat: anak wires_container -> konversi ke relatif mat
-	for i in mini(pairs.size(), _s1_ppanels.size()):
-		var pp: Control = _s1_ppanels[i]
-		var r: Rect2 = pairs[i]
-		pp.position = Vector2(r.position.x - mat_r.position.x, r.position.y - mat_r.position.y)
-		pp.size = r.size
-
-	# rak/slot alat umum (compact): sprite di atas, caption autowrap di bawah
-	var dock_vertical: bool = dock_r.size.x < dock_r.size.y
-	for i in mini(_s1_slot_rows.size(), 4):
-		var row: Dictionary = _s1_slot_rows[i]
-		var pc: Panel = row["panel"]
-		var sp: TextureRect = row["spr"]
-		var cp: Label = row["cap"]
-		if dock_vertical:
-			pc.position = Vector2(4, 6 + i * slot_cell.y)
-		else:
-			pc.position = Vector2(8 + i * slot_cell.x, 8)
-		pc.size = slot_cell
-		sp.position = Vector2(8, 4)
-		sp.size = Vector2(slot_cell.x - 16, maxf(slot_cell.y - 28.0, 30.0))
-		sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		cp.position = Vector2(6, slot_cell.y - 22.0)
-		cp.size = Vector2(slot_cell.x - 12, 20)
-		cp.add_theme_font_size_override("font_size", 9)
+	var dw: float = _s1_stage.custom_minimum_size.x
+	var dh: float = _s1_stage.custom_minimum_size.y
+	# 8px margin kiri/kanan, 6px atas/bawah
+	var s: float = minf((w - 16.0) / dw, (h - 12.0) / dh)
+	s = clampf(s, 0.5, 2.6)
+	_s1_scale = s
+	_s1_stage.scale = Vector2(s, s)
+	_s1_stage.position = Vector2(
+		roundf((w - dw * s) * 0.5),
+		roundf((h - dh * s) * 0.5))
+	_s1_canvas.clip_contents = true
 
 func _on_cutter_track_gui_input(event: InputEvent) -> void:
 	if _get_side_standard(slots_a) == "BELUM LENGKAP" or _get_side_standard(slots_b) == "BELUM LENGKAP":
@@ -2451,6 +2332,7 @@ func _build_step3_crimping(parent: Control) -> void:
 	btn_step3_next.disabled = true
 	_style_industrial_button(btn_step3_next, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
 	btn_step3_next.pressed.connect(func(): _switch_step(4))
+	_add_cta_spacer(lp_vbox)
 	lp_vbox.add_child(btn_step3_next)
 
 	# Panel Kanan: Visual Tang Crimping & Panduan SOP
@@ -2878,6 +2760,7 @@ func _build_step4_tester(parent: Control) -> void:
 	btn_step4_next.disabled = true
 	_style_industrial_button(btn_step4_next, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
 	btn_step4_next.pressed.connect(func(): _switch_step(5))
+	_add_cta_spacer(lp_vbox)
 	lp_vbox.add_child(btn_step4_next)
 
 	# Panel Kanan: Log Hasil Tester & Panduan
@@ -2938,12 +2821,12 @@ func _build_step4_tester(parent: Control) -> void:
 func _build_step5_dual_laptop_interconnect(parent: Control) -> void:
 	var vbox = VBoxContainer.new()
 	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vbox.add_theme_constant_override("separation", 12)
+	vbox.add_theme_constant_override("separation", 8)
 	parent.add_child(vbox)
 
 	# 1. Baris Atas: Visual Stasiun Dua Laptop & Kabel Interkoneksi
 	var station_panel = Panel.new()
-	station_panel.custom_minimum_size = Vector2(0, 300)
+	station_panel.custom_minimum_size = Vector2(0, 366)
 	var sp_style = StyleBoxFlat.new()
 	sp_style.bg_color = Color(0.10, 0.12, 0.16, 0.98)
 	sp_style.border_color = Color(0.24, 0.27, 0.34, 1.0)
@@ -2957,7 +2840,7 @@ func _build_step5_dual_laptop_interconnect(parent: Control) -> void:
 
 	# Meja rangkaian nyata: kabel patch RJ-45 + switch antar dua laptop
 	var net_bench = Panel.new()
-	net_bench.custom_minimum_size = Vector2(0, 200)
+	net_bench.custom_minimum_size = Vector2(0, 188)
 	var nb_style = StyleBoxFlat.new()
 	nb_style.bg_color = Color(0.05, 0.07, 0.10)
 	nb_style.border_color = Color(0.26, 0.30, 0.38)
@@ -3060,7 +2943,7 @@ func _build_step5_dual_laptop_interconnect(parent: Control) -> void:
 	lp1_hdr.add_child(btn_laptop1_power)
 
 	laptop1_sprite = TextureRect.new()
-	laptop1_sprite.custom_minimum_size = Vector2(0, 240)
+	laptop1_sprite.custom_minimum_size = Vector2(0, 175)
 	laptop1_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	laptop1_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	laptop1_sprite.texture = load("res://assets/sprites/workbench/station_laptop_noc.png")
@@ -3199,7 +3082,7 @@ func _build_step5_dual_laptop_interconnect(parent: Control) -> void:
 	lp2_hdr.add_child(btn_laptop2_power)
 
 	laptop2_sprite = TextureRect.new()
-	laptop2_sprite.custom_minimum_size = Vector2(0, 240)
+	laptop2_sprite.custom_minimum_size = Vector2(0, 175)
 	laptop2_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	laptop2_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	laptop2_sprite.texture = load("res://assets/sprites/workbench/station_laptop_noc.png")
@@ -4172,6 +4055,15 @@ func _reset_step1_state() -> void:
 		lbl_straighten_status.add_theme_color_override("font_color", Color(0.60, 0.65, 0.75))
 	if btn_step1_next:
 		btn_step1_next.disabled = true
+	if cable_img:
+		cable_img.visible = true
+	if _s1_wirecanvas:
+		_s1_wirecanvas.visible = false
+		_s1_wirecanvas.queue_redraw()
+		_s1_active_idx = -1
+		_s1_scrub_acc = 0.0
+	if stage1_bundle_img:
+		stage1_bundle_img.visible = false
 	_update_strip_length_display()
 	_update_step1_telemetry()
 
@@ -4228,7 +4120,11 @@ func _update_pinout_analysis() -> void:
 
 	if btn_step2_next:
 		var all_filled = (std_a != "BELUM LENGKAP" and std_b != "BELUM LENGKAP")
-		btn_step2_next.disabled = not (all_filled and is_cut_flush)
+		var was_locked: bool = btn_step2_next.disabled
+		var ready_now: bool = all_filled and is_cut_flush
+		btn_step2_next.disabled = not ready_now
+		if was_locked and ready_now:
+			_cta_pulse(btn_step2_next)
 
 func _crimp_side(side: String) -> void:
 	var slots = slots_a if side == "A" else slots_b
@@ -4336,7 +4232,11 @@ func _update_crimp_ui() -> void:
 		if crimp_tool_rect and tex_crimper_crimped:
 			crimp_tool_rect.texture = tex_crimper_crimped
 		if btn_crimp_both: btn_crimp_both.disabled = true
-		if btn_step3_next: btn_step3_next.disabled = false
+		if btn_step3_next:
+			var s3_locked: bool = btn_step3_next.disabled
+			btn_step3_next.disabled = false
+			if s3_locked:
+				_cta_pulse(btn_step3_next)
 
 func _on_s4_plug_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
@@ -4418,14 +4318,37 @@ func _set_tester_final(kind: String) -> void:
 		if rtex:
 			remote_tex_rect.texture = rtex
 
+func _add_cta_spacer(v: VBoxContainer) -> void:
+	# ponytail: dorong CTA ke dasar panel; hapus saat action-bar redesign dipakai
+	var sp := Control.new()
+	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sp.size_flags_stretch_ratio = 0.25
+	v.add_child(sp)
+
+func _cta_pulse(btn: Control) -> void:
+	# ponytail: pulse sekali saat CTA terbuka; hapus jika sudah pakai action-bar baru
+	if btn == null or not is_instance_valid(btn):
+		return
+	btn.pivot_offset = btn.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(btn, "scale", Vector2(1.03, 1.03), 0.12).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(btn, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_SINE)
+
 func _zoom_tester(focus: bool) -> void:
 	# Zoom pindah ke LAN tester saat steker terpasang.
 	var tr = s4_units_hbox
 	if tr == null or not is_instance_valid(tr):
 		return
 	tr.pivot_offset = tr.size * 0.5
+	var target := Vector2.ONE
+	if focus:
+		var lim := 1.28
+		var pc := tr.get_parent_control()
+		if pc != null and tr.size.x > 0.0:
+			lim = clampf((pc.size.x - 8.0) / tr.size.x, 1.0, 1.28)
+		target = Vector2(lim, lim)
 	var tw = create_tween()
-	tw.tween_property(tr, "scale", Vector2(1.28, 1.28) if focus else Vector2.ONE, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(tr, "scale", target, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _toggle_plug_tester() -> void:
 	is_plugged_tester = not is_plugged_tester
@@ -4529,7 +4452,10 @@ Pin emas 8P8C belum ditekan oleh tang crimping."
 1->3 • 2->6 • 3->1 • 6->2 • pin 4,5,7,8 lurus. Siap pakai tanpa switch."""
 		_set_tester_final("ok")
 		if btn_step4_next:
+			var s4_ready: bool = btn_step4_next.disabled
 			btn_step4_next.disabled = false
+			if s4_ready:
+				_cta_pulse(btn_step4_next)
 	elif c_type == "STRAIGHT":
 		lbl_tester_result.text = "LULUS QC: KABEL STRAIGHT-THROUGH SEMPURNA (Pin 1 s/d 8 Sinkron Lurus)"
 		lbl_tester_result.add_theme_color_override("font_color", Color(0.2, 0.9, 1.0))
@@ -4537,7 +4463,10 @@ Pin emas 8P8C belum ditekan oleh tang crimping."
 Pin 1-8 berurutan 1:1. Siap pakai ke Switch atau Router."""
 		_set_tester_final("ok")
 		if btn_step4_next:
+			var s4_ready: bool = btn_step4_next.disabled
 			btn_step4_next.disabled = false
+			if s4_ready:
+				_cta_pulse(btn_step4_next)
 	else:
 		lbl_tester_result.text = "GAGAL QC: Urutan kawat bersilang tidak sesuai standar (Miswire)!"
 		lbl_tester_result.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
