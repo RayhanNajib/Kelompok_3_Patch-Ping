@@ -197,7 +197,6 @@ var _s1_inset: Control
 var _s1_dock: Control = null
 var _s1_scale: float = 1.0
 var _s1_stage: Control = null
-var _s1_cut_base_x: float = 404.0
 var _s1_px_per_mm: float = 8.0
 var _s1_strip_home: Vector2 = Vector2(26, 258)
 
