@@ -1652,12 +1652,12 @@ func _on_claim_reward_pressed() -> void:
 		if not gs.active_quest.is_empty():
 			gs.complete_active_quest()
 		else:
-			gs.add_cash(75000)
+			gs.add_tickets(1)
 			gs.completed_quests_today += 1
 			
 	_play_sfx("quest_complete")
 	
-	lbl_ping_summary.text = "TUGAS SELESAI! Saldo teknisi bertambah. Klik '< KELUAR' untuk kembali."
+	lbl_ping_summary.text = "TUGAS SELESAI! +1 Tiket. Klik '< KELUAR' untuk kembali."
 	lbl_ping_summary.add_theme_color_override("font_color", Color(1.0, 0.9, 0.2))
 
 func _update_ping_ui() -> void:

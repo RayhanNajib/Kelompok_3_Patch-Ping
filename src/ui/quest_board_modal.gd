@@ -120,15 +120,7 @@ func _on_close_pressed() -> void:
 	closed.emit()
 
 func _format_rp(amount: int) -> String:
-	var s = str(amount)
-	var res = ""
-	var cnt = 0
-	for i in range(s.length() - 1, -1, -1):
-		res = s[i] + res
-		cnt += 1
-		if cnt % 3 == 0 and i > 0:
-			res = "." + res
-	return "Rp " + res
+	return "%d TIKET" % amount
 
 func _refresh_quests() -> void:
 	if not quest_list_container:
@@ -263,7 +255,7 @@ func _refresh_quests() -> void:
 		vbox.add_child(bot_row)
 		
 		var rew_lbl = Label.new()
-		rew_lbl.text = "Honor Misi: " + _format_rp(q.get("reward", 150000))
+		rew_lbl.text = "Hadiah: " + _format_rp(q.get("ticket_reward", 1))
 		rew_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if font_main:
 			rew_lbl.add_theme_font_override("font", font_main)

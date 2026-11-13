@@ -190,21 +190,13 @@ func _on_close_pressed() -> void:
 	closed.emit()
 
 func _format_rp(amount: int) -> String:
-	var s = str(amount)
-	var res = ""
-	var cnt = 0
-	for i in range(s.length() - 1, -1, -1):
-		res = s[i] + res
-		cnt += 1
-		if cnt % 3 == 0 and i > 0:
-			res = "." + res
-	return "Rp " + res
+	return "%d TIKET" % amount
 
 func _refresh_shop() -> void:
 	if not is_instance_valid(GameState):
 		return
 	if cash_label:
-		cash_label.text = "DOMPET: " + _format_rp(GameState.cash)
+		cash_label.text = "TIKET: %d" % GameState.tickets
 		
 	for child in item_container.get_children():
 		child.queue_free()
@@ -353,7 +345,7 @@ func _update_inspector_display() -> void:
 	inspector_specs_lbl.text = bb
 	
 	var price: int = item.get("price", 0)
-	var can_afford = (GameState.cash >= price)
+	var can_afford = (GameState.tickets >= price)
 	
 	# If already owned tool
 	var current_stock = GameState.inventory.get(item.get("item_key", ""), 0)

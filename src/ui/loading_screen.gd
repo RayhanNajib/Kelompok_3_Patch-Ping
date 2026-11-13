@@ -18,7 +18,7 @@ var tips_list: Array[String] = [
 	"Selalu periksa pin 4 dan 5 (Biru & Putih-Biru) karena membawa transmisi sinyal primer & daya PoE pada Cat6.",
 	"Jangan lupa mandi pagi di kos dan ganti seragam teknisi di lemari sebelum berangkat ke kantor!",
 	"Pastikan jaket pelindung kabel masuk ke dalam leher konektor RJ-45 sebelum ditekan dengan tang crimper.",
-	"Klaim tiket gangguan di Papan Quest kantor untuk mendapatkan upah cash dan meningkatkan reputasi teknisi.",
+	"Klaim tiket gangguan di Papan Quest kantor untuk mendapatkan tiket dan meningkatkan reputasi teknisi.",
 	"Selesaikan crimping kabel di Meja Workbench untuk menguji hasil rakitanmu pada LAN Tester digital."
 ]
 

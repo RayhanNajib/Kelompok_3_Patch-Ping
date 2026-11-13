@@ -532,7 +532,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
 theme_override_fonts/font = ExtResource("font_silver")
 theme_override_font_sizes/font_size = 20
-text = "[DANA: Rp 250.000]"
+text = "[TIKET: 1]"
 
 [node name="OutfitLabel" type="Label" parent="UI/RPGHUD/TopPanel/HBox"]
 layout_mode = 2

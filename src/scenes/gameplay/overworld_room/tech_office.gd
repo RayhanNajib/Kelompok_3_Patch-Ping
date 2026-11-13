@@ -157,7 +157,7 @@ func _on_quest_accepted(q: Dictionary) -> void:
 		{
 			"speaker": "Papan Tugas (Helpdesk)",
 			"portrait": "",
-			"text": "Tiket diterima: '%s'!\nStandar Target: %s.\nImbalan: Rp %d.\nSilakan menuju Meja Kerja Perakitan untuk memulai crimping!" % [q.get("title", ""), q.get("standard_needed", "EIA/TIA-568B"), q.get("reward", 150000)],
+			"text": "Tiket diterima: '%s'!\nStandar Target: %s.\nHadiah: %d Tiket.\nSilakan menuju Meja Kerja Perakitan untuk memulai crimping!" % [q.get("title", ""), q.get("standard_needed", "EIA/TIA-568B"), q.get("ticket_reward", 1)],
 			"choices": [
 				{
 					"text": "Langsung Masuk ke Meja Kerja Perakitan",

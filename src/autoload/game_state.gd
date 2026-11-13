@@ -2,14 +2,12 @@ extends Node
 
 # Singleton GameState - Data Siklus Harian, Karakter, Uang, Inventori & Quest
 signal day_changed(new_day: int)
-signal cash_changed(new_cash: int)
 signal tickets_changed(new_tickets: int)
 signal outfit_changed(new_outfit: String)
 signal status_changed()
 signal quest_updated()
 
 var day: int = 1
-var cash: int = 250000 # Saldo awal Rp 250.000
 var tickets: int = 1 # Opsi B: mulai pegang 1 ticket untuk beli Tang Pengupas
 var energy: int = 100
 var outfit: String = "pajamas" # "pajamas" atau "technician"
@@ -57,7 +55,7 @@ var shop_catalog: Array[Dictionary] = [
 			"Klip Pengunci: Lentur Anti-Patah",
 			"+ Komponen wajib perakitan kabel LAN"
 		],
-		"price": 25000,
+		"price": 1,
 		"item_key": "rj45",
 		"amount": 10,
 		"icon": "res://assets/sprites/items/icon_rj45.png",
@@ -75,7 +73,7 @@ var shop_catalog: Array[Dictionary] = [
 			"Jaket: PVC Biru Tahan Gesekan",
 			"+ Bahan dasar crimping kabel patch cord"
 		],
-		"price": 25000,
+		"price": 1,
 		"item_key": "utp_cable",
 		"amount": 10,
 		"icon": "res://assets/sprites/items/icon_cat6_cable.png",
@@ -93,46 +91,12 @@ var shop_catalog: Array[Dictionary] = [
 			"+ Memulihkan +30 Poin Stamina Teknisi",
 			"+ Menghilangkan kantuk lembur malam"
 		],
-		"price": 5000,
+		"price": 1,
 		"item_key": "coffee",
 		"amount": 1,
 		"icon": "res://assets/sprites/items/icon_coffee.png",
 		"preview_image": "res://assets/sprites/items/preview_coffee.png"
 	},
-	{
-		"id": "crimper_tool",
-		"name": "Tang Crimping Ratchet 8P8C",
-		"category": "[ALAT KERJA]",
-		"desc": "Tang presisi baja karbon dengan mekanisme ratchet penguncian dan pemotong kawat rata.",
-		"specs": [
-			"Material: Baja Karbon Berkekuatan Tinggi",
-			"Slot: 8P8C (RJ-45) & 6P4C (RJ-11)",
-			"Fitur: Ratchet Pressure Release & Stripper",
-			"+ Memastikan crimping presisi tanpa longgar"
-		],
-		"price": 120000,
-		"item_key": "crimper",
-		"amount": 1,
-		"icon": "res://assets/sprites/items/icon_crimper.png",
-		"preview_image": "res://assets/sprites/items/preview_crimper.png"
-	},
-	{
-		"id": "lan_tester",
-		"name": "LAN Cable Tester Master-Remote",
-		"category": "[ALAT KERJA]",
-		"desc": "Alat uji kontinuitas sinyal 8-pin kabel twisted pair dengan indikator sweep LED otomatis.",
-		"specs": [
-			"Modul: Unit Master & Remote Detachable",
-			"Indikator: 8 Baris LED Hijau + Ground LED",
-			"Mode Uji: Auto-Sweep Cepat & Lambat",
-			"+ Mendeteksi kabel putus, cross, atau short"
-		],
-		"price": 85000,
-		"item_key": "tester",
-		"amount": 1,
-		"icon": "res://assets/sprites/items/icon_tester.png",
-		"preview_image": "res://assets/sprites/items/preview_lan_tester.png"
-	}
 ]
 
 # Database Quest Template
@@ -143,7 +107,8 @@ var quest_templates: Array[Dictionary] = [
 		"desc": "Kabel patch penghubung Switch ke Server database putus. Rakit kabel Straight standar EIA/TIA-568B dengan integritas sinyal 100%.",
 		"standard_needed": "EIA/TIA-568B",
 		"cable_type": "Straight-Through",
-		"reward": 180000,
+		"ticket_reward": 1,
+		"stage": 1,
 		"req_cable": 2,
 		"req_rj45": 2
 	},
@@ -153,7 +118,8 @@ var quest_templates: Array[Dictionary] = [
 		"desc": "Butuh pemasangan kabel patch EIA/TIA-568A untuk standarisasi laboratorium multimedia jurusan TKJ.",
 		"standard_needed": "EIA/TIA-568A",
 		"cable_type": "Straight-Through",
-		"reward": 200000,
+		"ticket_reward": 1,
+		"stage": 2,
 		"req_cable": 3,
 		"req_rj45": 2
 	},
@@ -163,7 +129,8 @@ var quest_templates: Array[Dictionary] = [
 		"desc": "Router gateway mengalami packet loss tinggi karena kabel UTP tertekuk. Rakit ulang kabel T568B baru berkualitas prima.",
 		"standard_needed": "EIA/TIA-568B",
 		"cable_type": "Straight-Through",
-		"reward": 250000,
+		"ticket_reward": 1,
+		"stage": 3,
 		"req_cable": 2,
 		"req_rj45": 2
 	},
@@ -173,7 +140,8 @@ var quest_templates: Array[Dictionary] = [
 		"desc": "Butuh konfigurasi kabel Crossover (Satu sisi T568A, satu sisi T568B) untuk menghubungkan 2 switch tanpa fitur Auto-MDIX.",
 		"standard_needed": "Crossover",
 		"cable_type": "Crossover",
-		"reward": 220000,
+		"ticket_reward": 1,
+		"stage": 4,
 		"req_cable": 5,
 		"req_rj45": 2
 	}
@@ -205,9 +173,6 @@ func accept_quest(quest_dict: Dictionary) -> void:
 func complete_active_quest() -> void:
 	if active_quest.is_empty():
 		return
-	# ponytail: economy masih doi (cash + ticket). Migrasi penuh cash->ticket menunggu integrasi shop.
-	var reward: int = active_quest.get("reward", 150000)
-	add_cash(reward)
 	var ticket_reward: int = active_quest.get("ticket_reward", 1)
 	add_tickets(ticket_reward)
 	completed_quests_today += 1
@@ -217,17 +182,6 @@ func complete_active_quest() -> void:
 			break
 	active_quest = {}
 	quest_updated.emit()
-
-func add_cash(amount: int) -> void:
-	cash += amount
-	cash_changed.emit(cash)
-
-func spend_cash(amount: int) -> bool:
-	if cash >= amount:
-		cash -= amount
-		cash_changed.emit(cash)
-		return true
-	return false
 
 func add_tickets(amount: int) -> void:
 	tickets += amount
@@ -256,13 +210,15 @@ func buy_item(item_id: String) -> bool:
 	for item in shop_catalog:
 		if item.get("id") == item_id:
 			var price: int = item.get("price", 0)
-			if spend_cash(price):
+			if spend_tickets(price):
 				var k = item.get("item_key", "")
 				var amt = item.get("amount", 1)
 				if typeof(inventory.get(k)) == TYPE_BOOL:
 					inventory[k] = true
 				else:
 					inventory[k] = inventory.get(k, 0) + amt
+				if TOOL_PRICES.has(k):
+					owned_tools[k] = true
 				status_changed.emit()
 				return true
 			return false

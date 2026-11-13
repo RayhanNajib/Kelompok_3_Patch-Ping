@@ -12,7 +12,7 @@ func _ready() -> void:
 	
 	# Reset state awal Hari 1
 	gs.day = 1
-	gs.cash = 250000
+	gs.tickets = 250000
 	gs.energy = 100
 	gs.outfit = "pajamas"
 	gs.is_showered = false
@@ -54,14 +54,14 @@ func _ready() -> void:
 	assert(not gs.active_quest.is_empty(), "accept_quest() gagal menetapkan quest aktif")
 	print("[STEP 3/6] Interaksi kantor: Quest Helpdesk '%s' berhasil diambil." % target_quest.get("title", ""))
 	
-	# Uji transaksi toko logistik (Beli RJ-45 Pack seharga Rp 25.000)
-	var cash_before = gs.cash
+	# Uji transaksi toko logistik (Beli RJ-45 Pack seharga 1 tiket)
+	var tickets_before = gs.tickets
 	var rj45_before = gs.inventory.get("rj45", 0)
 	var buy_ok = gs.buy_item("rj45_pack")
 	assert(buy_ok, "Transaksi pembelian rj45_pack gagal")
-	assert(gs.cash == cash_before - 25000, "Pengurangan saldo tidak sesuai")
+	assert(gs.tickets == tickets_before - 1, "Pengurangan tiket tidak sesuai")
 	assert(gs.inventory.get("rj45", 0) == rj45_before + 10, "Penambahan stok RJ45 gagal")
-	print("[STEP 4/6] Transaksi toko logistik (Beli RJ-45) berhasil. Saldo: Rp %d." % gs.cash)
+	print("[STEP 4/6] Transaksi toko logistik (Beli RJ-45) berhasil. Tiket: %d." % gs.tickets)
 	
 	# Bersihkan scene kantor untuk masuk ke workbench
 	office.queue_free()
@@ -87,7 +87,7 @@ func _ready() -> void:
 	
 	assert(gs.completed_quests_today == 1, "completed_quests_today tidak bertambah")
 	assert(gs.active_quest.is_empty(), "active_quest harus dikosongkan setelah reward diklaim")
-	print("[STEP 5/6] Perakitan kabel RJ-45 & klaim reward quest berhasil. Saldo akhir: Rp %d." % gs.cash)
+	print("[STEP 5/6] Perakitan kabel RJ-45 & klaim reward quest berhasil. Tiket akhir: %d." % gs.tickets)
 	
 	wb.queue_free()
 	

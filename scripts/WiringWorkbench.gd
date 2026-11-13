@@ -207,6 +207,13 @@ var lbl_active_tool_name: Label = null
 var lbl_step1_instruction: Label = null
 var lbl_tickets: Label = null
 var lbl_toast: Label = null
+const STEP_NAMES := [
+	"1. KUPAS & URAI",
+	"2. SUSUN & POTONG",
+	"3. SISIP & CRIMP",
+	"4. LAN TESTER",
+	"5. INTERKONEKSI DUAL LAPTOP"
+]
 var highest_unlocked_stage: int = 1 # Quest berurutan: tahap 2-5 terkunci sampai tahap sebelumnya selesai
 var ticket_status_changed: bool = false
 const INVENTORY_TOOLS: Array[Dictionary] = [
@@ -571,13 +578,7 @@ func _build_ui_layout() -> void:
 	nav_hbox.add_theme_constant_override("separation", 10)
 	nav_panel.add_child(nav_hbox)
 
-	var step_names = [
-		"1. KUPAS & URAI",
-		"2. SUSUN & POTONG",
-		"3. SISIP & CRIMP",
-		"4. LAN TESTER",
-		"5. INTERKONEKSI DUAL LAPTOP"
-	]
+	var step_names = STEP_NAMES
 
 	step_buttons.clear()
 	for i in range(step_names.size()):
@@ -588,8 +589,10 @@ func _build_ui_layout() -> void:
 		_style_industrial_button(s_btn, Color(0.12, 0.15, 0.20), Color(0.24, 0.28, 0.38), Color(0.70, 0.75, 0.85))
 		var idx = i + 1
 		s_btn.pressed.connect(func(): _switch_step(idx))
+		s_btn.set_meta("stage_idx", idx)
 		nav_hbox.add_child(s_btn)
 		step_buttons.append(s_btn)
+	_refresh_nav_locks()
 
 	# 4. Main Workspace Panels (Height ~910px)
 	var main_workspace = Control.new()
@@ -717,7 +720,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 
 	# --- Inventory Vertikal Minecraft (6 Slots) ---
 	var inv_panel = Panel.new()
-	inv_panel.custom_minimum_size = Vector2(96, 0)
+	inv_panel.custom_minimum_size = Vector2(150, 0)
 	var inv_style = StyleBoxFlat.new()
 	inv_style.bg_color = Color(0.08, 0.09, 0.12, 0.98)
 	inv_style.border_color = Color(0.20, 0.22, 0.28, 1.0)
@@ -742,7 +745,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	var inv_title = Label.new()
 	inv_title.text = "TOOLS [1-6]"
 	inv_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	inv_title.add_theme_font_size_override("font_size", 10)
+	inv_title.add_theme_font_size_override("font_size", 13)
 	inv_title.add_theme_color_override("font_color", Color(0.70, 0.74, 0.82))
 	inv_vbox.add_child(inv_title)
 
@@ -750,7 +753,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	lbl_tickets = Label.new()
 	lbl_tickets.text = "TIKET: %d" % tickets
 	lbl_tickets.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_tickets.add_theme_font_size_override("font_size", 13)
+	lbl_tickets.add_theme_font_size_override("font_size", 20)
 	lbl_tickets.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	inv_vbox.add_child(lbl_tickets)
 
@@ -759,7 +762,7 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 		var t_info = INVENTORY_TOOLS[idx]
 		var owned = owned_tools.get(t_info["id"], false)
 		var slot_p = Panel.new()
-		slot_p.custom_minimum_size = Vector2(44, 44)
+		slot_p.custom_minimum_size = Vector2(56, 56)
 		slot_p.mouse_filter = Control.MOUSE_FILTER_STOP
 		var sp_style = StyleBoxFlat.new()
 		sp_style.bg_color = Color(0.14, 0.15, 0.18, 0.95) if owned else Color(0.06, 0.06, 0.08, 0.95)
@@ -829,8 +832,8 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	lbl_active_tool_name.text = "[1] Tang Pengupas"
 	lbl_active_tool_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_active_tool_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl_active_tool_name.custom_minimum_size = Vector2(84, 28)
-	lbl_active_tool_name.add_theme_font_size_override("font_size", 10)
+	lbl_active_tool_name.custom_minimum_size = Vector2(130, 28)
+	lbl_active_tool_name.add_theme_font_size_override("font_size", 12)
 	lbl_active_tool_name.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 	inv_vbox.add_child(lbl_active_tool_name)
 
@@ -1037,10 +1040,17 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	)
 	btm_hbox.add_child(btn_step1_next)
 
+const TOOL_STAGE := {"stripper": 1, "comb": 1, "cutter": 2, "crimper": 3, "rj45": 3, "tester": 4}
+
 func _select_inventory_slot(slot_idx: int) -> void:
 	if slot_idx < 0 or slot_idx >= INVENTORY_TOOLS.size():
 		return
 	var tid: String = INVENTORY_TOOLS[slot_idx]["id"]
+	var need_stage: int = int(TOOL_STAGE.get(tid, 1))
+	if need_stage > highest_unlocked_stage:
+		_play_sfx("click")
+		_show_lock_toast("%s dipakai di Tahap %d. Selesaikan quest dulu." % [INVENTORY_TOOLS[slot_idx]["name"], need_stage])
+		return
 	if not owned_tools.get(tid, false):
 		_buy_tool(slot_idx)
 		return
@@ -2302,6 +2312,7 @@ func _build_step3_crimping(parent: Control) -> void:
 	btn_crimp_a.text = "CRIMP UJUNG A"
 	btn_crimp_a.custom_minimum_size = Vector2(120, 34)
 	btn_crimp_a.pressed.connect(func(): _crimp_side("A"))
+	btn_crimp_a.visible = false # drag tuas = satu-satunya jalur
 	_style_industrial_button(btn_crimp_a, Color(0.12, 0.15, 0.20), Color(0.30, 0.62, 0.30), Color(0.85, 1.0, 0.85))
 	ca_hbox.add_child(btn_crimp_a)
 
@@ -2356,12 +2367,14 @@ func _build_step3_crimping(parent: Control) -> void:
 	btn_crimp_b.text = "CRIMP UJUNG B"
 	btn_crimp_b.custom_minimum_size = Vector2(120, 34)
 	btn_crimp_b.pressed.connect(func(): _crimp_side("B"))
+	btn_crimp_b.visible = false
 	_style_industrial_button(btn_crimp_b, Color(0.12, 0.15, 0.20), Color(0.30, 0.62, 0.30), Color(0.85, 1.0, 0.85))
 	cb_hbox.add_child(btn_crimp_b)
 
 	# Tombol Headless Crimp Kedua Ujung Sekaligus (untuk unit test)
 	btn_crimp_both = Button.new()
 	btn_crimp_both.pressed.connect(_crimp_both_sides)
+	btn_crimp_both.visible = false
 
 	# Tombol Navigasi ke Step 4 (Terkunci sampai kedua ujung dicrimp)
 	btn_step3_next = Button.new()
@@ -2774,6 +2787,7 @@ func _build_step4_tester(parent: Control) -> void:
 	btn_plug_tester.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_industrial_button(btn_plug_tester, Color(0.14, 0.18, 0.25), Color(0.35, 0.45, 0.60), Color(0.9, 0.95, 1.0))
 	btn_plug_tester.pressed.connect(_toggle_plug_tester)
+	btn_plug_tester.visible = false # wajib drag steker ke port
 	ctrl_hbox.add_child(btn_plug_tester)
 
 	btn_start_tester = Button.new()
@@ -3823,24 +3837,56 @@ func _switch_step(step_idx: int, force: bool = false) -> void:
 	if step_idx == 1:
 		_layout_stage1_canvas.call_deferred()
 
+	_play_sfx("stage_advance")
+	_refresh_nav_locks()
+	_current_step_highlight()
+
+func _current_step_highlight() -> void:
 	for i in range(step_buttons.size()):
 		var b = step_buttons[i]
-		if i == step_idx - 1:
+		if not is_instance_valid(b) or b.disabled:
+			continue
+		if i == current_step - 1:
 			_style_industrial_button(b, Color(0.16, 0.22, 0.30), Color(1.0, 0.75, 0.18), Color(1.0, 0.85, 0.3))
 		else:
 			_style_industrial_button(b, Color(0.12, 0.15, 0.20), Color(0.24, 0.28, 0.38), Color(0.70, 0.75, 0.85))
-	
-	_play_sfx("stage_advance")
+
+
+
+func _refresh_nav_locks() -> void:
+	for i in range(step_buttons.size()):
+		var b = step_buttons[i]
+		if not is_instance_valid(b):
+			continue
+		var idx: int = int(b.get_meta("stage_idx", i + 1))
+		var locked: bool = idx > highest_unlocked_stage
+		b.disabled = locked
+		b.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN if locked else Control.CURSOR_POINTING_HAND
+		if locked:
+			b.text = "🔒 " + str(idx) + ". TERKUNCI"
+			_style_industrial_button(b, Color(0.10, 0.10, 0.12), Color(0.18, 0.18, 0.22), Color(0.45, 0.45, 0.50))
+		else:
+			b.text = STEP_NAMES[idx - 1] if idx - 1 < STEP_NAMES.size() else b.text
+			if b.text.begins_with("🔒"):
+				b.text = STEP_NAMES[idx - 1]
+
+func _unlock_stage(stage: int) -> bool:
+	if stage >= highest_unlocked_stage:
+		highest_unlocked_stage = stage + 1
+		_refresh_nav_locks()
+		if stage < STEP_NAMES.size():
+			_show_lock_toast("✅ Quest Tahap %d selesai! Tahap %d terbuka." % [stage, stage + 1])
+		return true
+	return false
 
 func _complete_stage(stage: int) -> void:
 	if stage >= highest_unlocked_stage:
-		highest_unlocked_stage = stage + 1
 		tickets += 1
 		var gs = _get_game_state()
 		if gs and gs.has_method("add_tickets"):
 			gs.add_tickets(1)
+		_unlock_stage(stage)
 		_refresh_ticket_hud()
-		_show_lock_toast("✅ Quest Tahap %d selesai! +1 Tiket. Tahap %d terbuka." % [stage, stage + 1])
 
 func _advance_stage(next_idx: int) -> void:
 	_complete_stage(current_step)
@@ -4679,9 +4725,13 @@ func _on_claim_reward_pressed() -> void:
 	
 	var gs = _get_game_state()
 	if gs != null:
-		gs.completed_quests_today += 1
-
-	_complete_stage(5) # +1 Tiket (lokal + sinkron GameState)
+		if not gs.active_quest.is_empty():
+			_unlock_stage(5)          # buka progres tahap tanpa +1 tiket
+			gs.complete_active_quest()  # +N tiket dari quest + kosongkan active_quest
+			tickets = gs.tickets
+			_refresh_ticket_hud()
+		else:
+			_complete_stage(5)          # main lewat workbench: +1 tiket lokal + GameState
 	_play_sfx("quest_complete")
 
 	lbl_ping_summary.text = "PRAKTIKUM SELESAI! +1 Tiket diterima. Klik tombol di atas untuk kembali ke kantor."
