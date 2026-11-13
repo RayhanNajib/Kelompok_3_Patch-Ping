@@ -124,10 +124,29 @@ func _init() -> void:
 	# Test 8: Telemetri Mutu & Penalti NEXT Crosstalk
 	total_tests += 1
 	if wb.stage1_quality_score == 100.0:
-		print("[PASS 8/8] Telemetri mutu kupasan optimal (100% Grade S) tervalidasi.")
+		print("[PASS 8/9] Telemetri mutu kupasan optimal (100% Grade S) tervalidasi.")
 		passed_tests += 1
 	else:
-		printerr("[FAIL 8/8] Skor mutu kupasan tidak 100%! (Skor: %.1f)" % wb.stage1_quality_score)
+		printerr("[FAIL 8/9] Skor mutu kupasan tidak 100%! (Skor: %.1f)" % wb.stage1_quality_score)
+
+	# Test 9: Inventory Vertikal Minecraft (6 Slots) & Hotkeys 1-6
+	total_tests += 1
+	var inv_ok = (wb.INVENTORY_TOOLS.size() == 6) and (wb.inventory_slot_panels.size() == 6)
+	var key_ev = InputEventKey.new()
+	key_ev.pressed = true
+	key_ev.echo = false
+	key_ev.keycode = KEY_2
+	wb._input(key_ev)
+	var hotkey_ok = (wb.active_inventory_slot == 1)
+	key_ev.keycode = KEY_1
+	wb._input(key_ev)
+	hotkey_ok = hotkey_ok and (wb.active_inventory_slot == 0)
+	var cable_tex_ok = wb.cable_img != null and wb.cable_img.texture != null and wb.cable_img.texture.resource_path.ends_with("cable_utp_stripped.png")
+	if inv_ok and hotkey_ok and cable_tex_ok:
+		print("[PASS 9/9] Inventory 6-slot Minecraft & Hotkey 1-6 serta tekstur stripped tervalidasi.")
+		passed_tests += 1
+	else:
+		printerr("[FAIL 9/9] Verifikasi inventory/hotkey gagal: inv_ok=%s, hotkey_ok=%s, cable_tex_ok=%s" % [inv_ok, hotkey_ok, cable_tex_ok])
 
 	print("==================================================")
 	print("[HASIL AKHIR TAHAP 1] %d/%d Pengujian Lulus (100%%)" % [passed_tests, total_tests])

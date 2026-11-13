@@ -198,7 +198,38 @@ var _s1_dock: Control = null
 var _s1_scale: float = 1.0
 var _s1_stage: Control = null
 var _s1_px_per_mm: float = 8.0
-var _s1_strip_home: Vector2 = Vector2(26, 258)
+var _s1_strip_home: Vector2 = Vector2(121, 101)
+
+# Step 1 Inventory & Tool Selection (Minecraft-Style Vertical Slots)
+var active_inventory_slot: int = 1 # 0=Stripper (terkunci Opsi B), 1=Sisir Kawat (bawaan): mulai dgn alat yg dimiliki
+var inventory_slot_panels: Array[Panel] = []
+var lbl_active_tool_name: Label = null
+var lbl_step1_instruction: Label = null
+var lbl_tickets: Label = null
+var lbl_toast: Label = null
+var highest_unlocked_stage: int = 1 # Quest berurutan: tahap 2-5 terkunci sampai tahap sebelumnya selesai
+var ticket_status_changed: bool = false
+const INVENTORY_TOOLS: Array[Dictionary] = [
+	{"name": "Tang Pengupas", "icon": "res://assets/sprites/workbench/tools/tool_stripper_idle.png", "key": "1", "id": "stripper", "default": false},
+	{"name": "Sisir Kawat", "icon": "res://assets/sprites/workbench/tools/tool_wire_comb_idle.png", "key": "2", "id": "comb", "default": true},
+	{"name": "Tang Pemotong", "icon": "res://assets/sprites/workbench/tools/tool_flush_cutter_idle.png", "key": "3", "id": "cutter", "default": false},
+	{"name": "Tang Crimping", "icon": "res://assets/sprites/workbench/tools/tool_crimper_idle.png", "key": "4", "id": "crimper", "default": true},
+	{"name": "Plug Modular RJ45", "icon": "res://assets/sprites/workbench/rj45_plug_empty.png", "key": "5", "id": "rj45", "default": false},
+	{"name": "LAN Cable Tester", "icon": "res://assets/sprites/workbench/lan_tester.png", "key": "6", "id": "tester", "default": false},
+]
+
+# Ticket economy (opsi B: mulai pegang 1 ticket). Test-safe: state lokal, sync ke GameState bila ada.
+var tickets: int = 1
+var owned_tools: Dictionary = {
+	"stripper": false,
+	"comb": true,
+	"cutter": false,
+	"crimper": true,
+	"rj45": false,
+	"tester": false,
+}
+var _gs: Node = null
+var _gs_ready: bool = false
 
 # Step 1 Interactive Mouse & Visual Nodes
 var is_stripper_held: bool = false
@@ -400,6 +431,7 @@ func _ready() -> void:
 	_build_guide_modal()
 	_update_step_view()
 	_select_side("A")
+	_seed_from_gs()
 
 func _process(delta: float) -> void:
 	if current_step == 4 and tester_running:
@@ -622,10 +654,9 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	parent.add_child(hbox)
 
 	# =========================================================================
-	# PANEL KIRI: MEJA KERJA INTERAKTIF (KUPAS & URAI) - WIDTH ~1080PX
+	# PANEL KIRI: MEJA KERJA INTERAKTIF (KUPAS & URAI) - WIDTH ~1180PX
 	# =========================================================================
 	var left_panel = Panel.new()
-	# layout v2: panel full width - CenterContainer bikin tinggi panel jadi 0
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var lp_style = StyleBoxFlat.new()
 	lp_style.bg_color = Color(0.10, 0.12, 0.16, 0.98)
@@ -645,48 +676,178 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	lp_vbox.offset_top = 14
 	lp_vbox.offset_right = -16
 	lp_vbox.offset_bottom = -14
-	lp_vbox.add_theme_constant_override("separation", 8)
+	lp_vbox.add_theme_constant_override("separation", 10)
 	left_panel.add_child(lp_vbox)
 
-	# --- 0. Header & Canvas Meja Kerja ---
+	# --- 0. Header Bar: Judul, Petunjuk & Status ---
 	var top_row = HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 10)
+	top_row.add_theme_constant_override("separation", 14)
 	lp_vbox.add_child(top_row)
 
 	var s1_title = Label.new()
 	s1_title.text = "TAHAP 1: KUPAS & URAI KABEL UTP"
-	s1_title.add_theme_font_size_override("font_size", 18)
+	s1_title.add_theme_font_size_override("font_size", 16)
 	s1_title.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
 	s1_title.add_theme_constant_override("outline_size", 1)
 	s1_title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	top_row.add_child(s1_title)
 
-	var title_spacer = Control.new()
-	title_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_row.add_child(title_spacer)
+	lbl_step1_instruction = Label.new()
+	lbl_step1_instruction.text = "Pilih Tang Pengupas [1] lalu putar melingkar 2x untuk mengupas jaket."
+	lbl_step1_instruction.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_step1_instruction.add_theme_font_size_override("font_size", 13)
+	lbl_step1_instruction.add_theme_color_override("font_color", Color(0.85, 0.90, 0.98))
+	lbl_step1_instruction.add_theme_constant_override("outline_size", 1)
+	lbl_step1_instruction.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	top_row.add_child(lbl_step1_instruction)
 
 	lbl_step1_cable_status = Label.new()
 	lbl_step1_cable_status.text = "Jaket PVC Utuh"
-	lbl_step1_cable_status.add_theme_font_size_override("font_size", 16)
+	lbl_step1_cable_status.add_theme_font_size_override("font_size", 14)
 	lbl_step1_cable_status.add_theme_color_override("font_color", Color(0.22, 0.74, 0.97))
 	lbl_step1_cable_status.add_theme_constant_override("outline_size", 1)
 	lbl_step1_cable_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	top_row.add_child(lbl_step1_cable_status)
 
-	# Canvas Visual Matras Kerja ESD - tinggi mengikuti sisa jendela (tidak dipotong)
+	# --- Area Kerja: Inventory Vertikal Minecraft di Kiri + Kanvas Meja Kerja ESD di Kanan ---
+	var work_row = HBoxContainer.new()
+	work_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	work_row.add_theme_constant_override("separation", 14)
+	lp_vbox.add_child(work_row)
+
+	# --- Inventory Vertikal Minecraft (6 Slots) ---
+	var inv_panel = Panel.new()
+	inv_panel.custom_minimum_size = Vector2(96, 0)
+	var inv_style = StyleBoxFlat.new()
+	inv_style.bg_color = Color(0.08, 0.09, 0.12, 0.98)
+	inv_style.border_color = Color(0.20, 0.22, 0.28, 1.0)
+	inv_style.border_width_left = 2
+	inv_style.border_width_right = 2
+	inv_style.border_width_top = 2
+	inv_style.border_width_bottom = 2
+	inv_style.set_corner_radius_all(4)
+	inv_panel.add_theme_stylebox_override("panel", inv_style)
+	work_row.add_child(inv_panel)
+
+	var inv_vbox = VBoxContainer.new()
+	inv_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inv_vbox.offset_left = 6
+	inv_vbox.offset_top = 8
+	inv_vbox.offset_right = -6
+	inv_vbox.offset_bottom = -8
+	inv_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	inv_vbox.add_theme_constant_override("separation", 6)
+	inv_panel.add_child(inv_vbox)
+
+	var inv_title = Label.new()
+	inv_title.text = "TOOLS [1-6]"
+	inv_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inv_title.add_theme_font_size_override("font_size", 10)
+	inv_title.add_theme_color_override("font_color", Color(0.70, 0.74, 0.82))
+	inv_vbox.add_child(inv_title)
+
+	# Ticket counter HUD
+	lbl_tickets = Label.new()
+	lbl_tickets.text = "TIKET: %d" % tickets
+	lbl_tickets.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_tickets.add_theme_font_size_override("font_size", 13)
+	lbl_tickets.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	inv_vbox.add_child(lbl_tickets)
+
+	inventory_slot_panels.clear()
+	for idx in range(INVENTORY_TOOLS.size()):
+		var t_info = INVENTORY_TOOLS[idx]
+		var owned = owned_tools.get(t_info["id"], false)
+		var slot_p = Panel.new()
+		slot_p.custom_minimum_size = Vector2(44, 44)
+		slot_p.mouse_filter = Control.MOUSE_FILTER_STOP
+		var sp_style = StyleBoxFlat.new()
+		sp_style.bg_color = Color(0.14, 0.15, 0.18, 0.95) if owned else Color(0.06, 0.06, 0.08, 0.95)
+		sp_style.set_corner_radius_all(3)
+		var is_act = (idx == active_inventory_slot and owned)
+		sp_style.border_color = Color(1.0, 0.85, 0.35, 1.0) if is_act else Color(0.24, 0.26, 0.32, 1.0)
+		var bw = 3 if is_act else 1
+		sp_style.border_width_left = bw
+		sp_style.border_width_right = bw
+		sp_style.border_width_top = bw
+		sp_style.border_width_bottom = bw
+		slot_p.add_theme_stylebox_override("panel", sp_style)
+
+		# Icon
+		var s_icon = TextureRect.new()
+		s_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+		s_icon.offset_left = 4
+		s_icon.offset_top = 4
+		s_icon.offset_right = -4
+		s_icon.offset_bottom = -4
+		s_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		s_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		s_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var icon_tex = load(t_info["icon"])
+		if icon_tex:
+			s_icon.texture = icon_tex
+		if not owned:
+			s_icon.modulate = Color(0.25, 0.25, 0.28, 0.6)
+		slot_p.add_child(s_icon)
+
+		# Hotkey badge
+		var num_lbl = Label.new()
+		num_lbl.text = t_info["key"]
+		num_lbl.position = Vector2(3, 1)
+		num_lbl.add_theme_font_size_override("font_size", 9)
+		num_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5, 0.9))
+		num_lbl.add_theme_constant_override("outline_size", 1)
+		num_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		num_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_p.add_child(num_lbl)
+
+		# Harga / status lock
+		if not owned:
+			var lock_lbl = Label.new()
+			lock_lbl.text = "🔒1T"
+			lock_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+			lock_lbl.offset_left = -26
+			lock_lbl.offset_top = -13
+			lock_lbl.offset_right = -1
+			lock_lbl.offset_bottom = -1
+			lock_lbl.add_theme_font_size_override("font_size", 8)
+			lock_lbl.add_theme_color_override("font_color", Color(0.95, 0.4, 0.35))
+			lock_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot_p.add_child(lock_lbl)
+
+		slot_p.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
+				if owned_tools.get(t_info["id"], false):
+					_select_inventory_slot(idx)
+				else:
+					_buy_tool(idx)
+		)
+		inv_vbox.add_child(slot_p)
+		inventory_slot_panels.append(slot_p)
+
+	lbl_active_tool_name = Label.new()
+	lbl_active_tool_name.text = "[1] Tang Pengupas"
+	lbl_active_tool_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_active_tool_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_active_tool_name.custom_minimum_size = Vector2(84, 28)
+	lbl_active_tool_name.add_theme_font_size_override("font_size", 10)
+	lbl_active_tool_name.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	inv_vbox.add_child(lbl_active_tool_name)
+
+	# --- Canvas Visual Matras Kerja ESD ---
 	var canvas_panel = Panel.new()
 	canvas_panel.custom_minimum_size = Vector2(0, 320)
 	canvas_panel.resized.connect(_layout_stage1_canvas)
+	canvas_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	canvas_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var cp_style = StyleBoxFlat.new()
 	cp_style.bg_color = Color(0.06, 0.08, 0.11, 0.95)
 	cp_style.border_color = Color(0.18, 0.22, 0.28, 1.0)
 	cp_style.set_corner_radius_all(6)
 	canvas_panel.add_theme_stylebox_override("panel", cp_style)
-	lp_vbox.add_child(canvas_panel)
+	work_row.add_child(canvas_panel)
 
 	var SDIR = "res://assets/sprites/workbench/stage1/"
-	var SDIR_TOOLS = TOOLS_DIR
 	_s1_canvas = canvas_panel
 
 	# Matras Kerja ESD Background
@@ -700,68 +861,23 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 		mat_bg.modulate = Color(1, 1, 1)
 	canvas_panel.add_child(mat_bg)
 
-	# On-Mat Header & Gesture Hint Banner
-	lbl_mat_gesture_hint = Label.new()
-	lbl_mat_gesture_hint.position = Vector2(16, 8)
-	lbl_mat_gesture_hint.size = Vector2(844, 22)
-	lbl_mat_gesture_hint.text = "[MOUSE] Tahan stripper di rak, putar x2, seret ke kanan."
-	lbl_mat_gesture_hint.add_theme_font_size_override("font_size", 13)
-	lbl_mat_gesture_hint.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
-	lbl_mat_gesture_hint.add_theme_constant_override("outline_size", 1)
-	lbl_mat_gesture_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	canvas_panel.add_child(lbl_mat_gesture_hint)
+	# --- Panggung berskala: 520x336 ---
+	_s1_stage = Control.new()
+	_s1_stage.custom_minimum_size = Vector2(520, 336)
+	_s1_stage.size = Vector2(520, 336)
+	_s1_stage.mouse_filter = Control.MOUSE_FILTER_PASS
+	canvas_panel.add_child(_s1_stage)
 
-	# Kabel UTP masuk dari tepi kiri, jaket berakhir di x=144 (zoom 1.6x -> detail PVC jelas).
-	# Tekstur sumber = jaket utuh, jadi urat TIDAK mungkin terlihat sebelum dipotong.
+	# Kabel UTP Utama (Utuh sebelum dikupas, stripped setelah dikupas)
 	cable_img = TextureRect.new()
-	cable_img.position = Vector2(-8, 42)
-	cable_img.size = Vector2(152, 125)
+	cable_img.position = Vector2(0, 100)
+	cable_img.size = Vector2(360, 72)
 	cable_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cable_img.stretch_mode = TextureRect.STRETCH_SCALE
-	var tex_cable = load(SDIR + "utp_cable_uncut.png")
-	if not tex_cable:
-		tex_cable = load(SDIR + "utp_cable_zoom.png")
-	if tex_cable:
-		# 95 px sumber x 1.6 = 152 px tampil, 78 px x 1.6 = 125 px tampil.
-		var at_cable := AtlasTexture.new()
-		at_cable.atlas = tex_cable
-		at_cable.region = Rect2(60, 84, 95, 78)
-		cable_img.texture = at_cable
-	canvas_panel.add_child(cable_img)
-
-	# Garis potong 24 mm di atas jaket
-	cut_line = ColorRect.new()
-	cut_line.position = Vector2(404, 52)
-	cut_line.size = Vector2(2, 172)
-	cut_line.color = Color(0.88, 0.28, 0.28, 0.95)
-	cut_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas_panel.add_child(cut_line)
-
-	cut_lbl = Label.new()
-	cut_lbl.position = Vector2(330, 230)
-	cut_lbl.size = Vector2(180, 16)
-	cut_lbl.text = "GARIS POTONG 24 mm"
-	cut_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cut_lbl.add_theme_font_size_override("font_size", 10)
-	cut_lbl.add_theme_color_override("font_color", Color(0.92, 0.42, 0.36))
-	cut_lbl.add_theme_constant_override("outline_size", 1)
-	cut_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	canvas_panel.add_child(cut_lbl)
-
-	# Selongsong jaket PVC yang ditarik (tampak sebagai sisa buangan di matras)
-	exposed_jacket_crop = TextureRect.new()
-	exposed_jacket_crop.position = Vector2(416, 60)
-	exposed_jacket_crop.size = Vector2(96, 132)
-	exposed_jacket_crop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	exposed_jacket_crop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var tex_sleeve = load(SDIR + "utp_jacket_sleeve.png")
-	if tex_sleeve:
-		exposed_jacket_crop.texture = tex_sleeve
-	exposed_jacket_crop.visible = false
-	canvas_panel.add_child(exposed_jacket_crop)
-
-	# Panel LUP 4x DIHAPUS: duplikat HUD dari kabel yang sudah dizoom 1.6x (info ganda).
-	_s1_inset = null
+	var tex_full = load("res://assets/sprites/workbench/cable_utp_full.png")
+	if tex_full:
+		cable_img.texture = tex_full
+	_s1_stage.add_child(cable_img)
 
 	# Kontainer Wires & Pasang Kawat (Visible saat terkupas)
 	wires_container = Control.new()
@@ -770,10 +886,9 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	_s1_wires = wires_container
 	wires_container.visible = false
 	wires_container.mouse_filter = Control.MOUSE_FILTER_PASS
-	canvas_panel.add_child(wires_container)
+	_s1_stage.add_child(wires_container)
 
-	# 4 Pasangan Kawat: digambar prosedural di kanvas (bukan kartu HUD)
-	# Kabel kusut keluar dari ujung jaket, diurai dengan mengusap pointer.
+	# 4 Pasangan Kawat Prosedural di kanvas
 	_s1_wirecanvas = Control.new()
 	_s1_wirecanvas.position = Vector2.ZERO
 	_s1_wirecanvas.size = Vector2(520, 336)
@@ -781,15 +896,15 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	_s1_wirecanvas.visible = false
 	_s1_wirecanvas.draw.connect(_draw_s1_wires)
 	_s1_wirecanvas.gui_input.connect(_on_s1_scrub_input)
-	canvas_panel.add_child(_s1_wirecanvas)
+	wires_container.add_child(_s1_wirecanvas)
 
-	# Hasil akhir: 8 kawat jumper sejajar (muncul setelah disisir)
+	# Hasil akhir: 8 kawat jumper sejajar
 	var bundle_img = TextureRect.new()
-	bundle_img.position = Vector2(206, 6)
-	bundle_img.size = Vector2(282, 168)
+	bundle_img.position = Vector2(156, 100)
+	bundle_img.size = Vector2(282, 72)
 	_s1_bundle = bundle_img
 	bundle_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bundle_img.stretch_mode = TextureRect.STRETCH_SCALE
+	bundle_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var tex_bundle = load(SDIR + "jumper_bundle_straight.png")
 	if tex_bundle:
 		bundle_img.texture = tex_bundle
@@ -799,13 +914,13 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 
 	# Alat Sisir Kawat (Cable Comb Tool) untuk Tahap 1C
 	cable_comb_img = TextureRect.new()
-	cable_comb_img.position = Vector2(200, 6)
+	cable_comb_img.position = Vector2(200, 52)
 	cable_comb_img.size = Vector2(84, 168)
 	cable_comb_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cable_comb_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var tex_comb = load(SDIR + "tool_wire_comb.png")
+	var tex_comb = load("res://assets/sprites/workbench/tools/tool_wire_comb_idle.png")
 	if not tex_comb:
-		tex_comb = load("res://assets/sprites/workbench/tool_wire_comb.png")
+		tex_comb = load(SDIR + "tool_wire_comb.png")
 	if tex_comb:
 		cable_comb_img.texture = tex_comb
 	cable_comb_img.visible = false
@@ -813,255 +928,99 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 	cable_comb_img.gui_input.connect(_on_comb_scrub_input)
 	wires_container.add_child(cable_comb_img)
 
-	# RAK ALAT lama (4 slot) DIHAPUS: panel itu `visible=false` permanen = HUD mati tanpa fungsi.
-	# Alat yang benar-benar dipakai (stripper) tetap ada di baris bawah kanvas.
-
-	# Penanda tangan: alat aktif menunggu diambil
-	hand_tip = TextureRect.new()
-	hand_tip.position = Vector2(150, 96)
-	hand_tip.size = Vector2(34, 34)
-	hand_tip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	hand_tip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var tex_hand = load(SDIR + "hand_pointer.png")
-	if tex_hand:
-		hand_tip.texture = tex_hand
-	hand_tip.modulate = Color(1.0, 0.86, 0.45, 0.95)
-	canvas_panel.add_child(hand_tip)
-	# isyarat gestur: naik-turun halus supaya tidak terbaca sebagai noda abu-abu
-	var hand_tw := create_tween().set_loops()
-	hand_tw.tween_property(hand_tip, "position:y", 106.0, 0.9).set_trans(Tween.TRANS_SINE)
-	hand_tw.tween_property(hand_tip, "position:y", 96.0, 0.9).set_trans(Tween.TRANS_SINE)
-
-	# Alat Stripper aktif (interaktif: tahan + putar + seret)
+	# Alat Stripper aktif
 	stripper_img = TextureRect.new()
-	stripper_img.position = Vector2(26, 258)
+	stripper_img.position = _s1_strip_home
 	stripper_img.size = Vector2(168, 68)
 	stripper_img.pivot_offset = Vector2(84, 34)
 	stripper_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stripper_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var tex_stripper = load(SDIR + "tool_rotary_stripper.png")
+	var tex_stripper = load("res://assets/sprites/workbench/tools/tool_stripper_idle.png")
 	if not tex_stripper:
-		tex_stripper = load("res://assets/sprites/workbench/tool_rotary_stripper.png")
+		tex_stripper = load(SDIR + "tool_rotary_stripper.png")
 	if tex_stripper:
 		stripper_img.texture = tex_stripper
 	stripper_img.mouse_filter = Control.MOUSE_FILTER_STOP
 	stripper_img.gui_input.connect(_on_stripper_gui_input)
-	canvas_panel.add_child(stripper_img)
+	stripper_img.visible = true
+	_s1_stage.add_child(stripper_img)
 
-	# Indikator Progress Interaksi Matras
+	# --- Node Kompatibilitas Non-Visual / Headless Testing ---
+	# (Memastikan test suite & callback fungsi tidak memicu null exception)
+	lbl_mat_gesture_hint = Label.new()
+	lbl_mat_gesture_hint.visible = false
+	_s1_stage.add_child(lbl_mat_gesture_hint)
+
+	cut_line = ColorRect.new()
+	cut_line.visible = false
+	_s1_stage.add_child(cut_line)
+
+	cut_lbl = Label.new()
+	cut_lbl.visible = false
+	_s1_stage.add_child(cut_lbl)
+
+	exposed_jacket_crop = TextureRect.new()
+	exposed_jacket_crop.visible = false
+	_s1_stage.add_child(exposed_jacket_crop)
+
+	hand_tip = TextureRect.new()
+	hand_tip.visible = false
+	_s1_stage.add_child(hand_tip)
+
 	pb_comb_scrub = ProgressBar.new()
-	pb_comb_scrub.position = Vector2(16, 410)
-	pb_comb_scrub.size = Vector2(480, 14)
-	pb_comb_scrub.min_value = 0.0
-	pb_comb_scrub.max_value = 100.0
-	pb_comb_scrub.value = 0.0
-	pb_comb_scrub.show_percentage = true
-	var sb_pb = StyleBoxFlat.new()
-	sb_pb.bg_color = Color(0.14, 0.65, 0.35)
-	sb_pb.set_corner_radius_all(3)
-	pb_comb_scrub.add_theme_stylebox_override("fill", sb_pb)
-	canvas_panel.add_child(pb_comb_scrub)
-
-	# --- Panggung berskala: semua elemen kanvas di dalam SATU container ---
-	# Layout responsif + zoom seragam (bukan koordinat absolut yang meledak di resolusi lain).
-	_s1_stage = Control.new()
-	_s1_stage.custom_minimum_size = Vector2(520, 336)
-	_s1_stage.size = Vector2(520, 336)
-	_s1_stage.mouse_filter = Control.MOUSE_FILTER_PASS
-	canvas_panel.add_child(_s1_stage)
-	for n in [lbl_mat_gesture_hint, cable_img, cut_line, cut_lbl, exposed_jacket_crop,
-			wires_container, _s1_wirecanvas, hand_tip, stripper_img, pb_comb_scrub]:
-		if n and n.get_parent() == canvas_panel:
-			canvas_panel.remove_child(n)
-			_s1_stage.add_child(n)
-
-	# Koordinat desain (tetap) di dalam panggung 520x336
-	lbl_mat_gesture_hint.position = Vector2(6, 0)
-	lbl_mat_gesture_hint.size = Vector2(508, 18)
-	cable_img.position = Vector2(-8, 62)
-	cable_img.size = Vector2(152, 125)
-	# lokal == ruang panggung (520x336) supaya hit-test usap cocok dengan gambar
-	wires_container.position = Vector2.ZERO
-	wires_container.size = Vector2(520, 336)
-	_s1_wirecanvas.position = Vector2.ZERO
-	_s1_wirecanvas.size = Vector2(520, 336)
-	cut_line.position = Vector2(144, 64)
-	cut_line.size = Vector2(2, 122)
-	cut_lbl.position = Vector2(54, 194)
-	cut_lbl.size = Vector2(180, 14)
-	exposed_jacket_crop.position = Vector2(326, 190)
-	exposed_jacket_crop.size = Vector2(84, 128)
-	stripper_img.position = _s1_strip_home
-	stripper_img.size = Vector2(168, 60)
-	stripper_img.pivot_offset = Vector2(84, 30)
-	pb_comb_scrub.position = Vector2(206, 244)
-	pb_comb_scrub.size = Vector2(320, 12)
-	hand_tip.position = Vector2(150, 96)
-
-	# --- 1. Sub-Mekanik: Kalibrasi Kedalaman Kupas ---
-	var gauge_panel = Panel.new()
-	gauge_panel.custom_minimum_size = Vector2(0, 52)
-	var gp_style = StyleBoxFlat.new()
-	gp_style.bg_color = Color(0.08, 0.10, 0.14, 0.9)
-	gp_style.border_color = Color(0.20, 0.24, 0.30, 1.0)
-	gp_style.set_corner_radius_all(6)
-	gauge_panel.add_theme_stylebox_override("panel", gp_style)
-	lp_vbox.add_child(gauge_panel)
-
-	var gp_hbox = HBoxContainer.new()
-	gp_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	gp_hbox.offset_left = 16
-	gp_hbox.offset_right = -16
-	gp_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	gp_hbox.add_theme_constant_override("separation", 12)
-	gauge_panel.add_child(gp_hbox)
-
-	var lbl_g_title = Label.new()
-	lbl_g_title.text = "1. KALIBRASI PANJANG KUPAS:"
-	lbl_g_title.add_theme_font_size_override("font_size", 15)
-	lbl_g_title.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
-	lbl_g_title.add_theme_constant_override("outline_size", 1)
-	lbl_g_title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	gp_hbox.add_child(lbl_g_title)
-
-	ruler_track = Control.new()
-	ruler_track.custom_minimum_size = Vector2(230, 40)
-	ruler_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ruler_track.mouse_filter = Control.MOUSE_FILTER_STOP
-	ruler_track.clip_contents = true
-	ruler_track.gui_input.connect(_on_ruler_gui_input)
-	var rt_bg = ColorRect.new()
-	rt_bg.color = Color(0.05, 0.06, 0.08, 0.95)
-	rt_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rt_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ruler_track.add_child(rt_bg)
-	for i in 6:
-		var tk = ColorRect.new()
-		tk.position = Vector2(14 + i * 40, 6)
-		tk.size = Vector2(2, 30 if i % 2 == 0 else 18)
-		tk.color = Color(0.25, 0.90, 0.35) if i == 2 or i == 3 else Color(0.45, 0.52, 0.62)
-		tk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ruler_track.add_child(tk)
-	ruler_head = ColorRect.new()
-	ruler_head.size = Vector2(4, 40)
-	ruler_head.position = Vector2(14, 0)
-	ruler_head.color = Color(1.0, 0.72, 0.15)
-	ruler_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ruler_track.add_child(ruler_head)
-	ruler_track.resized.connect(_update_ruler_head)
-	gp_hbox.add_child(ruler_track)
-
-	lbl_strip_length_val = Label.new()
-	lbl_strip_length_val.text = "24.0 mm"
-	lbl_strip_length_val.custom_minimum_size = Vector2(110, 40)
-	lbl_strip_length_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl_strip_length_val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl_strip_length_val.add_theme_font_size_override("font_size", 22)
-	lbl_strip_length_val.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
-	lbl_strip_length_val.add_theme_constant_override("outline_size", 1)
-	lbl_strip_length_val.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	gp_hbox.add_child(lbl_strip_length_val)
-
-	lbl_strip_zone_status = Label.new()
-	lbl_strip_zone_status.text = "[ZONA IDEAL: 20 - 25 mm]"
-	lbl_strip_zone_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_strip_zone_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	lbl_strip_zone_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl_strip_zone_status.add_theme_font_size_override("font_size", 15)
-	lbl_strip_zone_status.add_theme_color_override("font_color", Color(0.25, 0.90, 0.35))
-	lbl_strip_zone_status.add_theme_constant_override("outline_size", 1)
-	lbl_strip_zone_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	gp_hbox.add_child(lbl_strip_zone_status)
-
-	# --- 2. Sub-Mekanik: Rotary Stripper (Putar 360 Derajat via Mouse) ---
-	var rot_panel = Panel.new()
-	rot_panel.custom_minimum_size = Vector2(0, 52)
-	var rp_style = StyleBoxFlat.new()
-	rp_style.bg_color = Color(0.08, 0.10, 0.14, 0.9)
-	rp_style.border_color = Color(0.20, 0.24, 0.30, 1.0)
-	rp_style.set_corner_radius_all(6)
-	rot_panel.add_theme_stylebox_override("panel", rp_style)
-	lp_vbox.add_child(rot_panel)
-
-	var rot_hbox = HBoxContainer.new()
-	rot_hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rot_hbox.offset_left = 16
-	rot_hbox.offset_right = -16
-	rot_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	rot_hbox.add_theme_constant_override("separation", 16)
-	rot_panel.add_child(rot_hbox)
-
-	var rot_badge = Label.new()
-	rot_badge.text = "PUTAR PISAU x2"
-	rot_badge.add_theme_font_size_override("font_size", 13)
-	rot_badge.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
-	rot_badge.add_theme_constant_override("outline_size", 1)
-	rot_badge.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	rot_hbox.add_child(rot_badge)
+	pb_comb_scrub.visible = false
+	_s1_stage.add_child(pb_comb_scrub)
 
 	pb_stripper_rotation = ProgressBar.new()
-	pb_stripper_rotation.custom_minimum_size = Vector2(200, 20)
-	pb_stripper_rotation.max_value = 100.0
-	pb_stripper_rotation.value = 0.0
-	pb_stripper_rotation.show_percentage = false
-	var pb_bg = StyleBoxFlat.new()
-	pb_bg.bg_color = Color(0.05, 0.06, 0.08)
-	pb_bg.set_corner_radius_all(3)
-	var pb_fg = StyleBoxFlat.new()
-	pb_fg.bg_color = Color(1.0, 0.72, 0.15)
-	pb_fg.set_corner_radius_all(3)
-	pb_stripper_rotation.add_theme_stylebox_override("background", pb_bg)
-	pb_stripper_rotation.add_theme_stylebox_override("fill", pb_fg)
-	rot_hbox.add_child(pb_stripper_rotation)
+	pb_stripper_rotation.visible = false
+	_s1_stage.add_child(pb_stripper_rotation)
 
 	lbl_stripper_rot_status = Label.new()
-	lbl_stripper_rot_status.text = "0 / 2 Putaran (0%)"
-	lbl_stripper_rot_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl_stripper_rot_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	lbl_stripper_rot_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl_stripper_rot_status.add_theme_font_size_override("font_size", 15)
-	lbl_stripper_rot_status.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
-	lbl_stripper_rot_status.add_theme_constant_override("outline_size", 1)
-	lbl_stripper_rot_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	rot_hbox.add_child(lbl_stripper_rot_status)
+	lbl_stripper_rot_status.visible = false
+	_s1_stage.add_child(lbl_stripper_rot_status)
 
-	# --- 3. Sub-Mekanik: Penguraian 4 Twisted Pairs (kini digambar di kanvas, tanpa HUD kartu) ---
+	lbl_strip_length_val = Label.new()
+	lbl_strip_length_val.visible = false
+	_s1_stage.add_child(lbl_strip_length_val)
 
-	# --- 4. Sub-Mekanik: Pelurusan & Transisi Tahap 2 ---
-	var btm_hbox = HBoxContainer.new()
-	btm_hbox.custom_minimum_size = Vector2(0, 52)
-	btm_hbox.add_theme_constant_override("separation", 14)
-	lp_vbox.add_child(btm_hbox)
-
-	var comb_box = HBoxContainer.new()
-	comb_box.add_theme_constant_override("separation", 10)
-	btm_hbox.add_child(comb_box)
-
-	var comb_lbl = Label.new()
-	comb_lbl.text = "[SISIR]:"
-	comb_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	comb_lbl.add_theme_font_size_override("font_size", 14)
-	comb_lbl.add_theme_color_override("font_color", Color(1.0, 0.75, 0.18))
-	comb_box.add_child(comb_lbl)
-
-	var comb_sub = Label.new()
-	comb_sub.text = "Sapukan sisir melintasi kawat."
-	comb_sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	comb_sub.add_theme_font_size_override("font_size", 12)
-	comb_sub.add_theme_color_override("font_color", Color(0.70, 0.76, 0.85))
-	comb_box.add_child(comb_sub)
-
-
+	lbl_strip_zone_status = Label.new()
+	lbl_strip_zone_status.visible = false
+	_s1_stage.add_child(lbl_strip_zone_status)
 
 	lbl_straighten_status = Label.new()
-	lbl_straighten_status.text = "[BELUM LURUS]"
-	lbl_straighten_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl_straighten_status.add_theme_font_size_override("font_size", 15)
-	lbl_straighten_status.add_theme_color_override("font_color", Color(0.60, 0.65, 0.75))
-	lbl_straighten_status.add_theme_constant_override("outline_size", 1)
-	lbl_straighten_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	comb_box.add_child(lbl_straighten_status)
+	lbl_straighten_status.visible = false
+	_s1_stage.add_child(lbl_straighten_status)
 
+	lbl_telemetry_len = Label.new()
+	lbl_telemetry_len.visible = false
+	_s1_stage.add_child(lbl_telemetry_len)
+
+	lbl_telemetry_blade = Label.new()
+	lbl_telemetry_blade.visible = false
+	_s1_stage.add_child(lbl_telemetry_blade)
+
+	lbl_telemetry_pairs = Label.new()
+	lbl_telemetry_pairs.visible = false
+	_s1_stage.add_child(lbl_telemetry_pairs)
+
+	lbl_telemetry_straighten = Label.new()
+	lbl_telemetry_straighten.visible = false
+	_s1_stage.add_child(lbl_telemetry_straighten)
+
+	ruler_track = Control.new()
+	ruler_track.visible = false
+	ruler_track.mouse_filter = Control.MOUSE_FILTER_STOP
+	ruler_track.gui_input.connect(_on_ruler_gui_input)
+	_s1_stage.add_child(ruler_track)
+
+	ruler_head = ColorRect.new()
+	ruler_track.add_child(ruler_head)
+
+	# --- Bottom Action Row ---
+	var btm_hbox = HBoxContainer.new()
+	btm_hbox.custom_minimum_size = Vector2(0, 48)
+	btm_hbox.add_theme_constant_override("separation", 14)
+	lp_vbox.add_child(btm_hbox)
 
 	var btm_spacer = Control.new()
 	btm_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1069,55 +1028,142 @@ func _build_step1_strip_and_untwist(parent: Control) -> void:
 
 	btn_step1_next = Button.new()
 	btn_step1_next.text = "LANJUT: URUTKAN PINOUT >>"
-	btn_step1_next.custom_minimum_size = Vector2(280, 48)
+	btn_step1_next.custom_minimum_size = Vector2(280, 46)
 	btn_step1_next.disabled = true
 	_style_industrial_button(btn_step1_next, Color(0.22, 0.18, 0.10), Color(0.85, 0.65, 0.20), Color(1.0, 0.90, 0.40))
 	btn_step1_next.pressed.connect(func():
 		_play_sfx("stage_advance")
-		_switch_step(2)
+		_advance_stage(2)
 	)
 	btm_hbox.add_child(btn_step1_next)
 
+func _select_inventory_slot(slot_idx: int) -> void:
+	if slot_idx < 0 or slot_idx >= INVENTORY_TOOLS.size():
+		return
+	var tid: String = INVENTORY_TOOLS[slot_idx]["id"]
+	if not owned_tools.get(tid, false):
+		_buy_tool(slot_idx)
+		return
+	active_inventory_slot = slot_idx
+	for i in range(inventory_slot_panels.size()):
+		if is_instance_valid(inventory_slot_panels[i]):
+			var is_act = (i == active_inventory_slot)
+			var sb: StyleBoxFlat = StyleBoxFlat.new()
+			sb.bg_color = Color(0.14, 0.15, 0.18, 0.95)
+			sb.set_corner_radius_all(3)
+			sb.border_color = Color(1.0, 0.85, 0.35, 1.0) if is_act else Color(0.24, 0.26, 0.32, 1.0)
+			var bw = 3 if is_act else 1
+			sb.border_width_left = bw
+			sb.border_width_right = bw
+			sb.border_width_top = bw
+			sb.border_width_bottom = bw
+			inventory_slot_panels[i].add_theme_stylebox_override("panel", sb)
 
-	# =========================================================================
-	# --- Strip chip status (menggantikan panel kanan) ---
-	var chip_row = HBoxContainer.new()
-	chip_row.add_theme_constant_override("separation", 8)
-	top_row.add_child(chip_row)
-	# (label telemetri dipindah ke chip_row setelah dibuat - lihat akhir builder tahap 1)
+	if lbl_active_tool_name and slot_idx < INVENTORY_TOOLS.size():
+		lbl_active_tool_name.text = "[%d] %s" % [slot_idx + 1, INVENTORY_TOOLS[slot_idx]["name"]]
 
-	# --- Chip telemetri ringkas (langsung ke chip_row; panel kanan lama DIBUANG) ---
-	lbl_telemetry_len = Label.new()
-	lbl_telemetry_len.text = "Kupas: 24.0 mm [OK]"
-	lbl_telemetry_len.add_theme_font_size_override("font_size", 11)
-	lbl_telemetry_len.add_theme_color_override("font_color", Color(0.25, 0.90, 0.35))
-	lbl_telemetry_len.add_theme_constant_override("outline_size", 1)
-	lbl_telemetry_len.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	chip_row.add_child(lbl_telemetry_len)
+	_play_sfx("click")
+	_update_tool_state_for_stage1()
 
-	lbl_telemetry_blade = Label.new()
-	lbl_telemetry_blade.text = "Pisau: 0.60 mm [OK]"
-	lbl_telemetry_blade.add_theme_font_size_override("font_size", 11)
-	lbl_telemetry_blade.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
-	lbl_telemetry_blade.add_theme_constant_override("outline_size", 1)
-	lbl_telemetry_blade.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	chip_row.add_child(lbl_telemetry_blade)
+func _tool_owned(tool_id: String) -> bool:
+	return owned_tools.get(tool_id, false)
 
-	lbl_telemetry_pairs = Label.new()
-	lbl_telemetry_pairs.text = "Urai: 0/4 pasang"
-	lbl_telemetry_pairs.add_theme_font_size_override("font_size", 11)
-	lbl_telemetry_pairs.add_theme_color_override("font_color", Color(0.70, 0.75, 0.85))
-	lbl_telemetry_pairs.add_theme_constant_override("outline_size", 1)
-	lbl_telemetry_pairs.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	chip_row.add_child(lbl_telemetry_pairs)
+func _buy_tool(slot_idx: int) -> void:
+	if slot_idx < 0 or slot_idx >= INVENTORY_TOOLS.size():
+		return
+	var t_info: Dictionary = INVENTORY_TOOLS[slot_idx]
+	var tool_id: String = t_info["id"]
+	if owned_tools.get(tool_id, false):
+		return
+	if tickets < 1:
+		_play_sfx("click")
+		_show_lock_toast("Tiket habis. Selesaikan quest untuk dapat tiket lagi.")
+		return
+	tickets -= 1
+	owned_tools[tool_id] = true
+	var gs = _get_game_state()
+	if gs and gs.has_method("buy_tool"):
+		gs.buy_tool(tool_id)
+	if gs and gs.has_method("spend_tickets"):
+		pass # purchase synced via buy_tool; local ticket already decremented
+	_play_sfx("coin")
+	_refresh_inventory_slots()
+	_refresh_ticket_hud()
+	_select_inventory_slot(slot_idx)
+	_show_lock_toast("%s dibeli!" % t_info["name"])
 
-	lbl_telemetry_straighten = Label.new()
-	lbl_telemetry_straighten.text = "Lurus: belum"
-	lbl_telemetry_straighten.add_theme_font_size_override("font_size", 11)
-	lbl_telemetry_straighten.add_theme_color_override("font_color", Color(0.60, 0.65, 0.75))
-	lbl_telemetry_straighten.add_theme_constant_override("outline_size", 1)
-	lbl_telemetry_straighten.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	chip_row.add_child(lbl_telemetry_straighten)
+func _refresh_ticket_hud() -> void:
+	if lbl_tickets and is_instance_valid(lbl_tickets):
+		lbl_tickets.text = "TIKET: %d" % tickets
+
+func _refresh_inventory_slots() -> void:
+	for i in range(inventory_slot_panels.size()):
+		if not is_instance_valid(inventory_slot_panels[i]):
+			continue
+		if i >= INVENTORY_TOOLS.size():
+			continue
+		var t_info: Dictionary = INVENTORY_TOOLS[i]
+		var owned: bool = owned_tools.get(t_info["id"], false)
+		var is_act: bool = (i == active_inventory_slot and owned)
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = Color(0.14, 0.15, 0.18, 0.95) if owned else Color(0.06, 0.06, 0.08, 0.95)
+		sb.set_corner_radius_all(3)
+		sb.border_color = Color(1.0, 0.85, 0.35, 1.0) if is_act else Color(0.24, 0.26, 0.32, 1.0)
+		var bw: int = 3 if is_act else 1
+		sb.border_width_left = bw
+		sb.border_width_right = bw
+		sb.border_width_top = bw
+		sb.border_width_bottom = bw
+		inventory_slot_panels[i].add_theme_stylebox_override("panel", sb)
+
+func _seed_from_gs() -> void:
+	var gs = _get_game_state()
+	if gs and gs.has_method("add_tickets"):
+		if "tickets" in gs:
+			tickets = gs.tickets
+		if "owned_tools" in gs:
+			for k in owned_tools.keys():
+				if gs.owned_tools.has(k):
+					owned_tools[k] = gs.owned_tools[k]
+	_refresh_ticket_hud()
+	_refresh_inventory_slots()
+
+func _show_lock_toast(msg: String) -> void:
+	lbl_toast = Label.new()
+	lbl_toast.text = msg
+	lbl_toast.add_theme_font_size_override("font_size", 14)
+	lbl_toast.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+	lbl_toast.add_theme_constant_override("outline_size", 2)
+	lbl_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	lbl_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	lbl_toast.position = Vector2(0, 90)
+	lbl_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(lbl_toast)
+	if is_inside_tree():
+		var tw = lbl_toast.create_tween()
+		tw.tween_interval(1.4)
+		tw.tween_callback(lbl_toast.queue_free)
+
+func _update_tool_state_for_stage1() -> void:
+	if stripper_img and is_instance_valid(stripper_img):
+		stripper_img.visible = (active_inventory_slot == 0 and not is_stripped)
+	if cable_comb_img and is_instance_valid(cable_comb_img):
+		cable_comb_img.visible = (active_inventory_slot == 1 and is_untwisted and not is_straightened)
+	if lbl_step1_instruction:
+		if not is_stripped:
+			if active_inventory_slot == 0:
+				lbl_step1_instruction.text = "Tang Pengupas aktif: Putar stripper melingkar 2x, lalu tarik jaket ke kanan."
+			else:
+				lbl_step1_instruction.text = "Pilih Tang Pengupas [1] untuk mengupas jaket kabel UTP."
+		elif not is_untwisted:
+			lbl_step1_instruction.text = "Jaket terkupas! Usap 4 pasangan kawat dengan mouse untuk mengurai lilitan."
+		elif not is_straightened:
+			if active_inventory_slot == 1:
+				lbl_step1_instruction.text = "Sisir Kawat aktif: Sapukan sisir melintasi kawat ke kanan."
+			else:
+				lbl_step1_instruction.text = "Pilih Sisir Kawat [2] lalu sisir kawat hingga lurus sejajar."
+		else:
+			lbl_step1_instruction.text = "8 Kawat lurus & sejajar sempurna! Klik 'LANJUT: URUTKAN PINOUT'."
 
 func _on_strip_length_changed(delta: float) -> void:
 	if is_stripped:
@@ -1153,7 +1199,7 @@ func _update_strip_length_display() -> void:
 
 const RULER_MIN_MM := 10.0
 const RULER_MAX_MM := 35.0
-const STRIPPER_DOCK_POS := Vector2(26, 258)
+const STRIPPER_DOCK_POS := Vector2(121, 101)
 
 func _on_ruler_gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):
@@ -1202,23 +1248,24 @@ func _on_rotate_stripper_pressed() -> void:
 			lbl_step1_cable_status.text = "Jaket Terkupas %.1f mm" % strip_length_mm
 			lbl_step1_cable_status.add_theme_color_override("font_color", Color(0.25, 0.90, 0.35))
 		
-		# Reveal wires container & slide removed PVC sleeve (tetap tampak di matras)
+		# Reveal wires container & transisi tekstur kabel UTP ke stripped tanpa artefak prosedural
 		if wires_container:
 			wires_container.visible = true
 		if cable_img:
-			cable_img.visible = false
+			var tex_stripped = load("res://assets/sprites/workbench/cable_utp_stripped.png")
+			if tex_stripped:
+				cable_img.texture = tex_stripped
+			cable_img.visible = true
 		if _s1_wirecanvas:
 			_s1_wirecanvas.visible = true
 			_s1_wirecanvas.queue_redraw()
 		if exposed_jacket_crop:
-			exposed_jacket_crop.visible = true
-			if is_inside_tree():
-				var tw_j = create_tween()
-				tw_j.tween_property(exposed_jacket_crop, "position:x", exposed_jacket_crop.position.x + 46.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			exposed_jacket_crop.visible = false
 		if stripper_img and is_inside_tree():
 			var tw_s = create_tween()
 			tw_s.tween_property(stripper_img, "position:x", stripper_img.position.x + 85.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			tw_s.parallel().tween_property(stripper_img, "modulate:a", 0.0, 0.28)
+		_update_tool_state_for_stage1()
 		
 		if lbl_mat_gesture_hint:
 			lbl_mat_gesture_hint.text = "[MOUSE] Tahan KIRI sambil usap bolak-balik tiap pasang kawat."
@@ -1513,6 +1560,7 @@ func _on_straighten_wires_pressed() -> void:
 		_s1_wirecanvas.visible = false
 	if stage1_bundle_img:
 		stage1_bundle_img.visible = true
+	_update_tool_state_for_stage1()
 
 	_play_sfx("straighten", 1.0)
 
@@ -1610,25 +1658,8 @@ func _draw_s1_wires() -> void:
 		cv.draw_arc(w, 22.0, -PI * 0.5, -PI * 0.5 + pv3 * TAU, 32, col2, 4.0, true)
 		cv.draw_arc(w, 22.0, 0.0, TAU, 32, Color(1, 1, 1, 0.18), 1.5, true)
 
-	# Chip label: kolom kanan + garis penunjuk
-	for i in range(4):
-		var e := _s1_wire(i, 1, 1.0)
-		var done2 := _s1_prog(i) >= 1.0
-		var col3: Color = S1_PAIRS[i]["col"]
-		var cy: float = clampf(e.y, 40.0, 176.0)
-		var ax := e.x - 6.0
-		cv.draw_line(Vector2(ax, e.y), Vector2(S1_CHIP_X - 6.0, cy), Color(0.58, 0.63, 0.70, 0.4), 1.5)
-		cv.draw_circle(Vector2(ax, e.y), 4.0, col3)
-		var lbl: String = "%s %d/3" % [S1_PAIRS[i]["short"], pair_untwist_counts.get(S1_PAIRS[i]["key"], 0)]
-		if done2:
-			lbl = "%s ✓" % S1_PAIRS[i]["short"]
-		var tw := font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var bx := S1_CHIP_X
-		var by: float = float(S1_CHIP_Y[i]) - 9.0
-		cv.draw_rect(Rect2(bx - 5, by, tw + 10, 18), Color(0.035, 0.05, 0.07, 0.92))
-		cv.draw_rect(Rect2(bx - 5, by, tw + 10, 18), Color(1, 1, 1, 0.14), false, 1.0)
-		cv.draw_string(font, Vector2(bx, by + 13), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
-			Color(0.30, 0.85, 0.40) if done2 else col3)
+	# Floating chips & overlay guides removed for clean pixel-art canvas view
+	pass
 
 func _s1_find_pair(mx: float, my: float) -> int:
 	var best := -1
@@ -1705,6 +1736,13 @@ func _on_strip_jacket_pressed() -> void:
 	strip_length_mm = 24.0
 	stripper_rotations = 2
 	is_stripped = true
+	if cable_img:
+		var tex_stripped = load("res://assets/sprites/workbench/cable_utp_stripped.png")
+		if tex_stripped:
+			cable_img.texture = tex_stripped
+		cable_img.visible = true
+	if wires_container:
+		wires_container.visible = true
 	if pb_stripper_rotation:
 		pb_stripper_rotation.value = 100.0
 	if pb_comb_scrub:
@@ -1715,6 +1753,7 @@ func _on_strip_jacket_pressed() -> void:
 	if lbl_step1_cable_status:
 		lbl_step1_cable_status.text = "Jaket Terkupas 24.0 mm"
 		lbl_step1_cable_status.add_theme_color_override("font_color", Color(0.25, 0.90, 0.35))
+	_update_tool_state_for_stage1()
 	_update_step1_telemetry()
 	_play_sfx("strip")
 
@@ -2007,7 +2046,7 @@ func _build_step2_sort_and_cut(parent: Control) -> void:
 	btn_step2_next.custom_minimum_size = Vector2(0, 44)
 	btn_step2_next.disabled = true
 	_style_industrial_button(btn_step2_next, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
-	btn_step2_next.pressed.connect(func(): _switch_step(3))
+	btn_step2_next.pressed.connect(func(): _advance_stage(3))
 	_add_cta_spacer(lp_vbox)
 	lp_vbox.add_child(btn_step2_next)
 
@@ -2330,7 +2369,7 @@ func _build_step3_crimping(parent: Control) -> void:
 	btn_step3_next.custom_minimum_size = Vector2(0, 44)
 	btn_step3_next.disabled = true
 	_style_industrial_button(btn_step3_next, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
-	btn_step3_next.pressed.connect(func(): _switch_step(4))
+	btn_step3_next.pressed.connect(func(): _advance_stage(4))
 	_add_cta_spacer(lp_vbox)
 	lp_vbox.add_child(btn_step3_next)
 
@@ -2758,7 +2797,7 @@ func _build_step4_tester(parent: Control) -> void:
 	btn_step4_next.custom_minimum_size = Vector2(0, 44)
 	btn_step4_next.disabled = true
 	_style_industrial_button(btn_step4_next, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
-	btn_step4_next.pressed.connect(func(): _switch_step(5))
+	btn_step4_next.pressed.connect(func(): _advance_stage(5))
 	_add_cta_spacer(lp_vbox)
 	lp_vbox.add_child(btn_step4_next)
 
@@ -3400,7 +3439,7 @@ func _build_step5_dual_laptop_interconnect(parent: Control) -> void:
 	rep_vbox.add_child(report_summary_text)
 
 	btn_claim_reward = Button.new()
-	btn_claim_reward.text = "[ KLAIM REWARD PRAKTIKUM & GAJI TEKNISI: +Rp 150.000 / +100 EXP ]"
+	btn_claim_reward.text = "[ KLAIM REWARD PRAKTIKUM: +1 TIKET / +100 EXP ]"
 	btn_claim_reward.custom_minimum_size = Vector2(0, 46)
 	btn_claim_reward.disabled = true
 	_style_industrial_button(btn_claim_reward, Color(0.18, 0.24, 0.16), Color(0.32, 0.65, 0.32), Color(0.85, 1.0, 0.85))
@@ -3658,7 +3697,7 @@ func _refresh_lab_report() -> void:
 
 	if score >= 75 and not is_reward_claimed:
 		btn_claim_reward.disabled = false
-		btn_claim_reward.text = "[ KLAIM REWARD PRAKTIKUM & GAJI TEKNISI: +Rp 150.000 / +100 EXP ]"
+		btn_claim_reward.text = "[ KLAIM REWARD PRAKTIKUM: +1 TIKET / +100 EXP ]"
 
 # ==============================================================================
 # BANTUAN STYLE INDUSTRIAL & HELPER METHODS
@@ -3772,7 +3811,11 @@ func _on_generic_btn_exit(btn: Button = null) -> void:
 			var tw = btn.create_tween()
 			tw.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-func _switch_step(step_idx: int) -> void:
+func _switch_step(step_idx: int, force: bool = false) -> void:
+	if step_idx > highest_unlocked_stage and not force:
+		_show_lock_toast("Tahap %d terkunci. Selesaikan tahap sebelumnya dulu." % step_idx)
+		_play_sfx("click")
+		return
 	current_step = step_idx
 	for i in range(step_containers.size()):
 		step_containers[i].visible = (i == step_idx - 1)
@@ -3788,6 +3831,20 @@ func _switch_step(step_idx: int) -> void:
 			_style_industrial_button(b, Color(0.12, 0.15, 0.20), Color(0.24, 0.28, 0.38), Color(0.70, 0.75, 0.85))
 	
 	_play_sfx("stage_advance")
+
+func _complete_stage(stage: int) -> void:
+	if stage >= highest_unlocked_stage:
+		highest_unlocked_stage = stage + 1
+		tickets += 1
+		var gs = _get_game_state()
+		if gs and gs.has_method("add_tickets"):
+			gs.add_tickets(1)
+		_refresh_ticket_hud()
+		_show_lock_toast("✅ Quest Tahap %d selesai! +1 Tiket. Tahap %d terbuka." % [stage, stage + 1])
+
+func _advance_stage(next_idx: int) -> void:
+	_complete_stage(current_step)
+	_switch_step(next_idx, true)
 
 func _update_step_view() -> void:
 	_switch_step(current_step)
@@ -3863,6 +3920,20 @@ func _end_wire_drag(slot_idx: int) -> void:
 	_refresh_wire_tray()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_1, KEY_KP_1]:
+			_select_inventory_slot(0)
+		elif event.keycode in [KEY_2, KEY_KP_2]:
+			_select_inventory_slot(1)
+		elif event.keycode in [KEY_3, KEY_KP_3]:
+			_select_inventory_slot(2)
+		elif event.keycode in [KEY_4, KEY_KP_4]:
+			_select_inventory_slot(3)
+		elif event.keycode in [KEY_5, KEY_KP_5]:
+			_select_inventory_slot(4)
+		elif event.keycode in [KEY_6, KEY_KP_6]:
+			_select_inventory_slot(5)
+
 	if s4_plug_dragging:
 		if event is InputEventMouseMotion:
 			if s4_plug_ghost and is_instance_valid(s4_plug_ghost):
@@ -4055,7 +4126,12 @@ func _reset_step1_state() -> void:
 	if btn_step1_next:
 		btn_step1_next.disabled = true
 	if cable_img:
+		var tex_full = load("res://assets/sprites/workbench/cable_utp_full.png")
+		if tex_full:
+			cable_img.texture = tex_full
 		cable_img.visible = true
+	if wires_container:
+		wires_container.visible = false
 	if _s1_wirecanvas:
 		_s1_wirecanvas.visible = false
 		_s1_wirecanvas.queue_redraw()
@@ -4063,6 +4139,7 @@ func _reset_step1_state() -> void:
 		_s1_scrub_acc = 0.0
 	if stage1_bundle_img:
 		stage1_bundle_img.visible = false
+	_select_inventory_slot(0)
 	_update_strip_length_display()
 	_update_step1_telemetry()
 
@@ -4602,15 +4679,12 @@ func _on_claim_reward_pressed() -> void:
 	
 	var gs = _get_game_state()
 	if gs != null:
-		if not gs.active_quest.is_empty():
-			gs.complete_active_quest()
-		else:
-			gs.add_cash(150000)
-			gs.completed_quests_today += 1
-			
+		gs.completed_quests_today += 1
+
+	_complete_stage(5) # +1 Tiket (lokal + sinkron GameState)
 	_play_sfx("quest_complete")
-	
-	lbl_ping_summary.text = "PRAKTIKUM SELESAI! Saldo teknisi bertambah. Klik tombol di atas untuk kembali ke kantor."
+
+	lbl_ping_summary.text = "PRAKTIKUM SELESAI! +1 Tiket diterima. Klik tombol di atas untuk kembali ke kantor."
 	lbl_ping_summary.add_theme_color_override("font_color", Color(1.0, 0.9, 0.2))
 
 # ==============================================================================

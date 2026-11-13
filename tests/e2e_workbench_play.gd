@@ -73,6 +73,10 @@ func _center(c: Control) -> Vector2:
 func _run() -> void:
 	# ---------------- TAHAP 1 ----------------
 	_check(wb.btn_step1_next.disabled, "T1: tombol lanjut terkunci di awal")
+	_check(not wb.owned_tools["stripper"], "T1: stripper terkunci di awal (Opsi B)")
+	wb._buy_tool(0) # beli stripper dengan 1 tiket awal
+	_check(wb.owned_tools["stripper"], "T1: stripper terbuka setelah dibeli")
+	_check(wb.active_inventory_slot == 0, "T1: stripper jadi tool aktif setelah dibeli")
 	wb.call("_on_rotate_stripper_pressed")
 	wb.call("_on_rotate_stripper_pressed")
 	await _wait(4)

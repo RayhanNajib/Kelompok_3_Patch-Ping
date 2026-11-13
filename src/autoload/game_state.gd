@@ -3,16 +3,36 @@ extends Node
 # Singleton GameState - Data Siklus Harian, Karakter, Uang, Inventori & Quest
 signal day_changed(new_day: int)
 signal cash_changed(new_cash: int)
+signal tickets_changed(new_tickets: int)
 signal outfit_changed(new_outfit: String)
 signal status_changed()
 signal quest_updated()
 
 var day: int = 1
 var cash: int = 250000 # Saldo awal Rp 250.000
+var tickets: int = 1 # Opsi B: mulai pegang 1 ticket untuk beli Tang Pengupas
 var energy: int = 100
 var outfit: String = "pajamas" # "pajamas" atau "technician"
 var is_showered: bool = false
 var has_eaten: bool = false
+
+# Kepemilikan 6 alat workbench (ticket shop). Bawaan gratis: sisir kawat + tang crimping.
+const TOOL_PRICES: Dictionary = {
+	"stripper": 1,
+	"comb": 1,
+	"cutter": 1,
+	"crimper": 1,
+	"rj45": 1,
+	"tester": 1,
+}
+var owned_tools: Dictionary = {
+	"stripper": false,
+	"comb": true,
+	"cutter": false,
+	"crimper": true,
+	"rj45": false,
+	"tester": false,
+}
 
 # Inventori perkakas teknisi
 var inventory: Dictionary = {
@@ -185,8 +205,11 @@ func accept_quest(quest_dict: Dictionary) -> void:
 func complete_active_quest() -> void:
 	if active_quest.is_empty():
 		return
+	# ponytail: economy masih doi (cash + ticket). Migrasi penuh cash->ticket menunggu integrasi shop.
 	var reward: int = active_quest.get("reward", 150000)
 	add_cash(reward)
+	var ticket_reward: int = active_quest.get("ticket_reward", 1)
+	add_tickets(ticket_reward)
 	completed_quests_today += 1
 	for q in daily_quests:
 		if q.get("id") == active_quest.get("id"):
@@ -203,6 +226,29 @@ func spend_cash(amount: int) -> bool:
 	if cash >= amount:
 		cash -= amount
 		cash_changed.emit(cash)
+		return true
+	return false
+
+func add_tickets(amount: int) -> void:
+	tickets += amount
+	tickets_changed.emit(tickets)
+
+func spend_tickets(amount: int) -> bool:
+	if tickets >= amount:
+		tickets -= amount
+		tickets_changed.emit(tickets)
+		return true
+	return false
+
+func buy_tool(tool_id: String) -> bool:
+	if not TOOL_PRICES.has(tool_id):
+		return false
+	if owned_tools.get(tool_id, false):
+		return true
+	var price: int = TOOL_PRICES[tool_id]
+	if spend_tickets(price):
+		owned_tools[tool_id] = true
+		status_changed.emit()
 		return true
 	return false
 

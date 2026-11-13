@@ -11,7 +11,7 @@
 - **Resolusi Permainan**: 1280 × 720 (16:9 Aspect Ratio, Crisp Pixel Art)
 - **Tim Pengembang**:
   1. **Muhammad Rayhan Najib** (NIM: `240533600012`) — *Lead Programmer & System Architect*
-  2. **Luigy Liem** (NIM: `240533600468`) — *Lead 2D Pixel Artist & UI/UX Designer*
+  2. **Luigy Liem** (NIM: `240533605298`) — *Lead 2D Pixel Artist & UI/UX Designer*
   3. **M. Faizun Ni'am** (NIM: `240533600539`) — *Audio Composer, Level Designer & QA Lead*
 - **Dosen Pengampu & Pembina**: Dosen Pengampu Matakuliah PPLG & Asisten Praktikum Game Dev
 

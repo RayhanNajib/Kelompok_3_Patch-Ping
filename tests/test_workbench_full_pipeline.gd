@@ -35,7 +35,8 @@ func _init() -> void:
 	# --------------------------------------------------------------------------
 	# TAHAP 2: SUSUN PINOUT & FLUSH CUT MANUAL
 	# --------------------------------------------------------------------------
-	wb._switch_step(2)
+	wb._advance_stage(2)
+	assert(wb.current_step == 2, "Tahap 2: harus pindah ke Tahap 2")
 	assert(wb.btn_step2_next.disabled == true, "Tahap 2: Tombol next harus terkunci sebelum urutan & flush cut")
 	
 	# Atur pinout T568B untuk Sisi A dan Sisi B
@@ -61,7 +62,8 @@ func _init() -> void:
 	# --------------------------------------------------------------------------
 	# TAHAP 3: SISIP RJ-45 & PENEKANAN TUAS RATCHET CRIMPER
 	# --------------------------------------------------------------------------
-	wb._switch_step(3)
+	wb._advance_stage(3)
+	assert(wb.current_step == 3, "Tahap 3: harus pindah ke Tahap 3")
 	assert(wb.btn_step3_next.disabled == true, "Tahap 3: Tombol next harus terkunci sebelum kedua ujung dicrimp")
 	
 	# Crimp Ujung A via gestur tuas ratchet
@@ -86,7 +88,8 @@ func _init() -> void:
 	# --------------------------------------------------------------------------
 	# TAHAP 4: UJI LAN TESTER (CONTINUITY SWEEP)
 	# --------------------------------------------------------------------------
-	wb._switch_step(4)
+	wb._advance_stage(4)
+	assert(wb.current_step == 4, "Tahap 4: harus pindah ke Tahap 4")
 	assert(wb.btn_step4_next.disabled == true, "Tahap 4: Tombol next harus terkunci sebelum sweep tester selesai")
 	
 	# Colok kabel ke tester & jalankan siklus pengujian
@@ -105,7 +108,8 @@ func _init() -> void:
 	# --------------------------------------------------------------------------
 	# TAHAP 5: INTERKONEKSI DUAL LAPTOP, PING & KLAIM REWARD
 	# --------------------------------------------------------------------------
-	wb._switch_step(5)
+	wb._advance_stage(5)
+	assert(wb.current_step == 5, "Tahap 5: harus pindah ke Tahap 5")
 	assert(wb.btn_claim_reward.disabled == true, "Tahap 5: Tombol klaim reward harus terkunci sebelum ping sukses")
 	
 	# Hidupkan kedua laptop & colok kabel
