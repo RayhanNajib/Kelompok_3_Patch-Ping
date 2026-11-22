@@ -1,0 +1,137 @@
+[gd_scene load_steps=3 format=3 uid="uid://c8gameover01"]
+
+[ext_resource type="Script" path="res://src/scenes/end_game/game_over_scene.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_font"]
+
+[node name="GameOverScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="BgColor" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.02, 0.03, 1)
+
+[node name="VBoxMain" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 24.0
+offset_right = -40.0
+offset_bottom = -88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderPanel" type="Panel" parent="VBoxMain"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+
+[node name="VBoxHeader" type="VBoxContainer" parent="VBoxMain/HeaderPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Badge" type="Label" parent="VBoxMain/HeaderPanel/VBoxHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "[ STATUS KONTRAK KERJA : BERAKHIR (PENGUNDURAN DIRI) ]"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="VBoxMain/HeaderPanel/VBoxHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.2, 0.25, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "[ GAME OVER - RESIGN DARI NOC ]"
+horizontal_alignment = 1
+
+[node name="ContentPanel" type="Panel" parent="VBoxMain"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Margin" type="MarginContainer" parent="VBoxMain/ContentPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxStory" type="VBoxContainer" parent="VBoxMain/ContentPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DialogQuote" type="Label" parent="VBoxMain/ContentPanel/Margin/VBoxStory"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "Pak Budi (Supervisor):
+\"Walah Rian... kamu beneran mau nyerah dan resign sekarang?!
+Padahal rak server NOC lagi genting dan butuh kabel patch buatanmu...\""
+
+[node name="Separator" type="HSeparator" parent="VBoxMain/ContentPanel/Margin/VBoxStory"]
+layout_mode = 2
+
+[node name="StoryDesc" type="Label" parent="VBoxMain/ContentPanel/Margin/VBoxStory"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Surat pengunduran diri magang telah ditandatangani.
+Rian melepaskan tang crimping dan ID Card teknisi jaringan.
+Server utama kantor masih offline karena kabel Cat5e/Cat6 belum selesai diuji kontinuitas dan throughput-nya.
+
+Karier teknisi jaringanmu terhenti di sini..."
+
+[node name="TipLabel" type="Label" parent="VBoxMain/ContentPanel/Margin/VBoxStory"]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "[ MOTIVASI TEKNISI TKJ ]
+\"Seorang teknisi jaringan sejati tidak takut jari lecet mengupas jaket UTP atau kabel kendor.
+Kegagalan adalah urutan warna T568A yang tertukar sebelum menjadi T568B yang sempurna!\""
+
+[node name="BtmBar" type="HBoxContainer" parent="VBoxMain"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="BtnRetry" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(300, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[ENTER] BATAL RESIGN & COBA LAGI"
+
+[node name="BtnMainMenu" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[ESC] MENU UTAMA"

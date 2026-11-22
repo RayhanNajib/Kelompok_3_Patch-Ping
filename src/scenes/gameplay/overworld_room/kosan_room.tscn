@@ -501,60 +501,6 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("12_hud")
 
-[node name="TopPanel" type="Panel" parent="UI/RPGHUD"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 44.0
-grow_horizontal = 2
-theme_override_styles/panel = ExtResource("style_top_hud_panel")
-
-[node name="HBox" type="HBoxContainer" parent="UI/RPGHUD/TopPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_right = -16.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 20
-
-[node name="DayLabel" type="Label" parent="UI/RPGHUD/TopPanel/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_fonts/font = ExtResource("font_silver")
-theme_override_font_sizes/font_size = 20
-text = "[HARI: 1]"
-
-[node name="MoneyLabel" type="Label" parent="UI/RPGHUD/TopPanel/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
-theme_override_fonts/font = ExtResource("font_silver")
-theme_override_font_sizes/font_size = 20
-text = "[TIKET: 1]"
-
-[node name="OutfitLabel" type="Label" parent="UI/RPGHUD/TopPanel/HBox"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("font_silver")
-theme_override_font_sizes/font_size = 20
-text = "[PAKAIAN: Piyama]"
-
-[node name="ShowerLabel" type="Label" parent="UI/RPGHUD/TopPanel/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
-theme_override_fonts/font = ExtResource("font_silver")
-theme_override_font_sizes/font_size = 20
-text = "[MANDI: BELUM]"
-
-[node name="QuestLabel" type="Label" parent="UI/RPGHUD/TopPanel/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
-theme_override_fonts/font = ExtResource("font_silver")
-theme_override_font_sizes/font_size = 20
-text = "[MISI: Belum ada]"
-
 [node name="DialogueBox" type="Control" parent="UI"]
 z_index = 50
 layout_mode = 3
@@ -590,16 +536,22 @@ offset_bottom = 176.0
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SpeakerName" type="Label" parent="UI/DialogueBox/Panel"]
+[node name="SpeakerBadge" type="PanelContainer" parent="UI/DialogueBox/Panel"]
 layout_mode = 0
-offset_left = 196.0
-offset_top = -38.0
-offset_right = 600.0
-offset_bottom = -6.0
-theme_override_colors/font_color = Color(1, 0.82, 0.2, 1)
+offset_left = 24.0
+offset_top = -36.0
+offset_right = 360.0
+offset_bottom = -2.0
+theme_override_styles/panel = ExtResource("style_speaker_badge")
+
+[node name="SpeakerLabel" type="Label" parent="UI/DialogueBox/Panel/SpeakerBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
 theme_override_fonts/font = ExtResource("font_header")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 14
 text = "Nama Pembicara"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TextLabel" type="RichTextLabel" parent="UI/DialogueBox/Panel"]
 layout_mode = 0

@@ -182,8 +182,9 @@ func _on_mouse_entered() -> void:
 	is_mouse_hovered = true
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 	_apply_hover_visual(true)
-	if AudioManager:
-		AudioManager.play_sfx("ui_hover")
+	var _am = get_node_or_null("/root/AudioManager")
+	if _am and _am.has_method("play_sfx"):
+		_am.play_sfx("ui_hover")
 
 func _on_mouse_exited() -> void:
 	is_mouse_hovered = false

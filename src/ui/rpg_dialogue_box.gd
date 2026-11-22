@@ -28,6 +28,9 @@ var blink_tween: Tween
 var font_header = preload("res://assets/fonts/Kenney Future.ttf")
 var font_body = preload("res://assets/fonts/Silver.ttf")
 
+func _am_ok() -> Node:
+	return get_node_or_null("/root/AudioManager")
+
 func _ready() -> void:
 	visible = false
 	_build_chat_layout()
@@ -37,6 +40,20 @@ func _build_chat_layout() -> void:
 	if speaker_label == null:
 		speaker_label = find_child("SpeakerName", true, false) as Label
 
+	# Resolve or wrap SpeakerBadge
+	speaker_badge = find_child("SpeakerBadge", true, false) as PanelContainer
+	if speaker_badge == null and speaker_label != null:
+		var parent_node = speaker_label.get_parent()
+		if parent_node is PanelContainer and parent_node.name == "SpeakerBadge":
+			speaker_badge = parent_node
+		elif panel != null:
+			speaker_badge = PanelContainer.new()
+			speaker_badge.name = "SpeakerBadge"
+			if speaker_label.get_parent():
+				speaker_label.get_parent().remove_child(speaker_label)
+			speaker_badge.add_child(speaker_label)
+			panel.add_child(speaker_badge)
+
 	# Ensure panel is styled and sized as a modern floating chat card
 	if panel:
 		panel.anchors_preset = Control.PRESET_BOTTOM_WIDE
@@ -44,10 +61,10 @@ func _build_chat_layout() -> void:
 		panel.anchor_right = 0.5
 		panel.anchor_top = 1.0
 		panel.anchor_bottom = 1.0
-		panel.offset_left = -460.0
-		panel.offset_right = 460.0
-		panel.offset_top = -215.0
-		panel.offset_bottom = -35.0
+		panel.offset_left = -520.0
+		panel.offset_right = 520.0
+		panel.offset_top = -210.0
+		panel.offset_bottom = -20.0
 		panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
@@ -65,22 +82,21 @@ func _build_chat_layout() -> void:
 		panel_style.shadow_color = Color(0, 0, 0, 0.55)
 		panel_style.shadow_size = 12
 		panel_style.shadow_offset = Vector2(0, 4)
-		panel_style.content_margin_left = 14
-		panel_style.content_margin_right = 14
-		panel_style.content_margin_top = 12
-		panel_style.content_margin_bottom = 12
+		panel_style.content_margin_left = 16
+		panel_style.content_margin_right = 16
+		panel_style.content_margin_top = 14
+		panel_style.content_margin_bottom = 14
 		panel.add_theme_stylebox_override("panel", panel_style)
 
 		# Reposition Portrait as Avatar Card inside panel
 		if portrait:
-			# If portrait parent is not an avatar frame, wrap it
 			var current_parent = portrait.get_parent()
 			if not (current_parent is PanelContainer and current_parent.name == "AvatarCard"):
 				avatar_frame = PanelContainer.new()
 				avatar_frame.name = "AvatarCard"
-				avatar_frame.custom_minimum_size = Vector2(120, 130)
-				avatar_frame.position = Vector2(14, 14)
-				avatar_frame.size = Vector2(120, 130)
+				avatar_frame.custom_minimum_size = Vector2(116, 140)
+				avatar_frame.position = Vector2(20, 20)
+				avatar_frame.size = Vector2(116, 140)
 				
 				var av_style = StyleBoxFlat.new()
 				av_style.bg_color = Color(0.05, 0.07, 0.10, 0.98)
@@ -100,60 +116,76 @@ func _build_chat_layout() -> void:
 				
 				portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				portrait.custom_minimum_size = Vector2(110, 120)
+				portrait.custom_minimum_size = Vector2(104, 124)
 				portrait.anchors_preset = Control.PRESET_FULL_RECT
 				avatar_frame.add_child(portrait)
 				panel.add_child(avatar_frame)
 			else:
 				avatar_frame = current_parent as PanelContainer
+				avatar_frame.position = Vector2(20, 20)
+				avatar_frame.size = Vector2(116, 140)
 
-		# Build Speaker Header with pill and metadata
+		# Setup SpeakerBadge initial position and style
+		if speaker_badge:
+			speaker_badge.layout_mode = 0
+			speaker_badge.offset_left = 24.0
+			speaker_badge.offset_top = -36.0
+			speaker_badge.offset_bottom = -2.0
+			speaker_badge.offset_right = 360.0
+			speaker_badge.custom_minimum_size = Vector2(200, 34)
+
 		if speaker_label:
-			speaker_label.position = Vector2(150, 14)
-			speaker_label.size = Vector2(300, 24)
+			speaker_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			speaker_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			speaker_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			speaker_label.clip_text = false
+			speaker_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			if font_header:
 				speaker_label.add_theme_font_override("font", font_header)
-				speaker_label.add_theme_font_size_override("font_size", 13)
+				speaker_label.add_theme_font_size_override("font_size", 14)
 			speaker_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35, 1.0))
 
-		# Configure TextLabel for clean chat messaging
+		# Configure TextLabel for clean chat messaging (safe margins, no panel overflow)
 		if text_label:
-			text_label.position = Vector2(150, 42)
-			text_label.size = Vector2(740, 100)
+			text_label.position = Vector2(156, 20)
+			text_label.size = Vector2(850, 138)
 			if font_body:
 				text_label.add_theme_font_override("normal_font", font_body)
 				text_label.add_theme_font_override("bold_font", font_body)
-				text_label.add_theme_font_size_override("normal_font_size", 24)
-				text_label.add_theme_font_size_override("bold_font_size", 24)
-			text_label.add_theme_constant_override("line_separation", 4)
+				text_label.add_theme_font_size_override("normal_font_size", 22)
+				text_label.add_theme_font_size_override("bold_font_size", 22)
+				text_label.add_theme_constant_override("line_separation", 3)
 			text_label.add_theme_color_override("default_color", Color(0.91, 0.94, 0.97, 1.0))
 			text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			text_label.scroll_active = false
 			text_label.bbcode_enabled = true
 
-		# Configure Continue Prompt Badge
+		# Configure Continue Prompt Badge inside panel bottom-right
 		if continue_label:
-			continue_label.position = Vector2(740, 145)
-			continue_label.size = Vector2(150, 20)
-			continue_label.text = "[ E / SPASI v ]"
+			continue_label.position = Vector2(810, 156)
+			continue_label.size = Vector2(200, 22)
+			continue_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			continue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			continue_label.text = "[ E / SPASI ▾ ]"
 			if font_header:
 				continue_label.add_theme_font_override("font", font_header)
-				continue_label.add_theme_font_size_override("font_size", 11)
+				continue_label.add_theme_font_size_override("font_size", 12)
 			continue_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.4, 0.9))
 			
 			_start_continue_blink()
 
-		# Configure ChoiceContainer position right above chat box
+		# Configure ChoiceContainer: full-width strip sitting just above the chat card
 		if choice_container:
-			choice_container.anchors_preset = Control.PRESET_BOTTOM_RIGHT
-			choice_container.anchor_left = 1.0
-			choice_container.anchor_right = 1.0
-			choice_container.anchor_top = 0.0
-			choice_container.anchor_bottom = 0.0
-			choice_container.offset_left = -480.0
-			choice_container.offset_right = 0.0
-			choice_container.offset_top = -140.0
-			choice_container.offset_bottom = -10.0
+			choice_container.anchor_left = 0.5
+			choice_container.anchor_right = 0.5
+			choice_container.anchor_top = 1.0
+			choice_container.anchor_bottom = 1.0
+			choice_container.offset_left = -560.0
+			choice_container.offset_right = 560.0
+			choice_container.offset_top = -320.0
+			choice_container.offset_bottom = -190.0
+			choice_container.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			choice_container.grow_vertical = Control.GROW_DIRECTION_BEGIN
 			choice_container.add_theme_constant_override("separation", 6)
 
 func _start_continue_blink() -> void:
@@ -204,8 +236,60 @@ func _show_next_entry() -> void:
 		speaker_label.text = raw_speaker
 		speaker_label.add_theme_color_override("font_color", accent_color)
 		
+		# Auto font size for clean badge readability
+		var spk_font_size = 14
+		if raw_speaker.length() > 28:
+			spk_font_size = 13
+		elif raw_speaker.length() <= 16:
+			spk_font_size = 14
+		if font_header:
+			speaker_label.add_theme_font_override("font", font_header)
+			speaker_label.add_theme_font_size_override("font_size", spk_font_size)
+		
+		# Measure text width to size the speaker badge dynamically
+		var font_to_use = font_header if font_header else speaker_label.get_theme_font("font")
+		var measured_width = 160.0
+		if font_to_use:
+			measured_width = font_to_use.get_string_size(raw_speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, spk_font_size).x
+		var badge_width = clamp(measured_width + 42.0, 140.0, 720.0)
+		
+		if speaker_badge:
+			speaker_badge.visible = (raw_speaker != "")
+			speaker_badge.offset_left = 24.0
+			speaker_badge.offset_top = -36.0
+			speaker_badge.offset_bottom = -2.0
+			speaker_badge.offset_right = 24.0 + badge_width
+			speaker_badge.custom_minimum_size = Vector2(badge_width, 34.0)
+			speaker_badge.size = Vector2(badge_width, 34.0)
+			
+			var badge_style = StyleBoxFlat.new()
+			badge_style.bg_color = Color(0.10, 0.13, 0.18, 0.98)
+			badge_style.border_color = accent_color
+			badge_style.border_width_left = 1
+			badge_style.border_width_top = 1
+			badge_style.border_width_right = 1
+			badge_style.border_width_bottom = 1
+			badge_style.corner_radius_top_left = 6
+			badge_style.corner_radius_top_right = 6
+			badge_style.corner_radius_bottom_right = 6
+			badge_style.corner_radius_bottom_left = 6
+			badge_style.content_margin_left = 16.0
+			badge_style.content_margin_right = 16.0
+			badge_style.content_margin_top = 4.0
+			badge_style.content_margin_bottom = 4.0
+			badge_style.shadow_color = Color(0, 0, 0, 0.4)
+			badge_style.shadow_size = 4
+			speaker_badge.add_theme_stylebox_override("panel", badge_style)
+		else:
+			speaker_label.position.x = 156.0
+		
 	var full_text: String = current_entry.get("text", "")
 	if text_label:
+		var body_size = 22
+		if full_text.length() > 220:
+			body_size = 20
+		text_label.add_theme_font_size_override("normal_font_size", body_size)
+		text_label.add_theme_font_size_override("bold_font_size", body_size)
 		text_label.text = full_text
 		text_label.visible_ratio = 0.0
 		if text_tween and text_tween.is_valid():
@@ -225,27 +309,30 @@ func _show_next_entry() -> void:
 			var av_style = avatar_frame.get_theme_stylebox("panel") as StyleBoxFlat
 			if av_style:
 				av_style.border_color = accent_color
-			# Layout with avatar
-			if speaker_label:
-				speaker_label.position.x = 150.0
+			# Layout with avatar (strict safe margins)
 			if text_label:
-				text_label.position.x = 150.0
-				text_label.size.x = 740.0
+				text_label.position = Vector2(156.0, 20.0)
+				text_label.size = Vector2(850.0, 138.0)
 		else:
 			avatar_frame.visible = false
 			if portrait:
 				portrait.visible = false
-			# Expand text when no avatar
-			if speaker_label:
-				speaker_label.position.x = 24.0
+			# Expand text when no avatar (strict safe margins)
 			if text_label:
-				text_label.position.x = 24.0
-				text_label.size.x = 860.0
+				text_label.position = Vector2(28.0, 20.0)
+				text_label.size = Vector2(978.0, 138.0)
 	elif portrait:
 		if portrait_path != "":
 			portrait.texture = load(portrait_path)
 			portrait.visible = true
+			if text_label:
+				text_label.position = Vector2(156.0, 20.0)
+				text_label.size = Vector2(850.0, 138.0)
 		else:
+			portrait.visible = false
+			if text_label:
+				text_label.position = Vector2(28.0, 20.0)
+				text_label.size = Vector2(978.0, 138.0)
 			portrait.visible = false
 		
 	var choices = current_entry.get("choices", [])
@@ -261,7 +348,7 @@ func _show_next_entry() -> void:
 				var btn = Button.new()
 				btn.text = " [ %d ]  %s" % [i + 1, c.get("text", "Pilihan")]
 				btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				btn.custom_minimum_size = Vector2(460, 42)
+				btn.custom_minimum_size = Vector2(520, 44)
 				
 				# Modern Chat Reply Pill Style
 				var s_normal = StyleBoxFlat.new()
@@ -269,20 +356,20 @@ func _show_next_entry() -> void:
 				s_normal.border_color = Color(0.28, 0.34, 0.44, 0.9)
 				s_normal.set_border_width_all(1)
 				s_normal.set_corner_radius_all(6)
-				s_normal.content_margin_left = 14
-				s_normal.content_margin_right = 14
-				s_normal.content_margin_top = 8
-				s_normal.content_margin_bottom = 8
+				s_normal.content_margin_left = 18
+				s_normal.content_margin_right = 18
+				s_normal.content_margin_top = 10
+				s_normal.content_margin_bottom = 10
 				
 				var s_hover = StyleBoxFlat.new()
 				s_hover.bg_color = Color(0.18, 0.22, 0.30, 0.98)
 				s_hover.border_color = Color(1.0, 0.75, 0.2, 0.95)
 				s_hover.set_border_width_all(1)
 				s_hover.set_corner_radius_all(6)
-				s_hover.content_margin_left = 14
-				s_hover.content_margin_right = 14
-				s_hover.content_margin_top = 8
-				s_hover.content_margin_bottom = 8
+				s_hover.content_margin_left = 18
+				s_hover.content_margin_right = 18
+				s_hover.content_margin_top = 10
+				s_hover.content_margin_bottom = 10
 
 				btn.add_theme_stylebox_override("normal", s_normal)
 				btn.add_theme_stylebox_override("hover", s_hover)
@@ -291,15 +378,15 @@ func _show_next_entry() -> void:
 				
 				if font_header:
 					btn.add_theme_font_override("font", font_header)
-					btn.add_theme_font_size_override("font_size", 12)
+					btn.add_theme_font_size_override("font_size", 18)
 				btn.add_theme_color_override("font_color", Color(0.92, 0.95, 0.98, 1.0))
 				btn.add_theme_color_override("font_hover_color", Color(1.0, 0.88, 0.35, 1.0))
 				
 				var cb = c.get("callback", null)
 				btn.pressed.connect(func(): _on_choice_clicked(cb))
 				btn.mouse_entered.connect(func():
-					if AudioManager:
-						AudioManager.play_sfx("button_hover")
+					if _am_ok():
+						_am_ok().play_sfx("button_hover")
 				)
 				choice_container.add_child(btn)
 				if first_btn == null:
@@ -323,12 +410,52 @@ func _get_speaker_accent(speaker_name: String) -> Color:
 	return Color(0.85, 0.88, 0.93, 1.0) # Slate Silver
 
 func _on_choice_clicked(callback) -> void:
-	if AudioManager:
-		AudioManager.play_sfx("button_click")
+	var _am = get_node_or_null("/root/AudioManager")
+	if _am and _am.has_method("play_sfx"):
+		_am.play_sfx("button_click")
 	get_viewport().gui_release_focus()
 	if callback != null:
 		callback.call()
-	_show_next_entry()
+	if is_active:
+		_show_next_entry()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_active or choice_container == null or not choice_container.visible:
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	var handled := true
+	var opts := choice_container.get_children()
+	if key.keycode == KEY_ESCAPE:
+		close_dialogue()
+	elif key.keycode == KEY_UP or key.keycode == KEY_DOWN:
+		_focus_step(-1 if key.keycode == KEY_UP else 1)
+	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
+		var idx := key.keycode - KEY_1
+		if idx < opts.size() and opts[idx] is Button:
+			(opts[idx] as Button).pressed.emit()
+		else:
+			handled = false
+	else:
+		handled = false
+	if handled:
+		get_viewport().set_input_as_handled()
+
+func _focus_step(dir: int) -> void:
+	var opts := choice_container.get_children()
+	if opts.is_empty():
+		return
+	var cur := -1
+	for i in opts.size():
+		if opts[i] is Control and (opts[i] as Control).has_focus():
+			cur = i
+			break
+	var nxt := 0 if dir > 0 else opts.size() - 1
+	if cur >= 0:
+		nxt = (cur + dir + opts.size()) % opts.size()
+	if opts[nxt] is Control:
+		(opts[nxt] as Control).grab_focus()
 
 func _input(event: InputEvent) -> void:
 	if not is_active:
@@ -353,6 +480,8 @@ func _input(event: InputEvent) -> void:
 		_show_next_entry()
 
 func close_dialogue() -> void:
+	if not is_active:
+		return
 	dialog_queue.clear()
 	visible = false
 	is_active = false

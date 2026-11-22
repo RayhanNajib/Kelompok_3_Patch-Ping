@@ -8,6 +8,9 @@ var current_camera: Camera2D
 var original_zoom: Vector2 = Vector2(3.0, 3.0)
 var active_tween: Tween
 
+func _am_ok() -> Node:
+	return get_node_or_null("/root/AudioManager")
+
 func _ready() -> void:
 	if vignette_rect and vignette_rect.material is ShaderMaterial:
 		vignette_mat = vignette_rect.material
@@ -39,8 +42,8 @@ func focus_in(cam: Camera2D = null, zoom_target: float = 3.4, duration: float = 
 			duration
 		).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	
-	if AudioManager:
-		AudioManager.play_sfx("zoom")
+	if _am_ok():
+		_am_ok().play_sfx("zoom")
 
 func focus_out(duration: float = 0.35) -> void:
 	if active_tween and active_tween.is_valid():

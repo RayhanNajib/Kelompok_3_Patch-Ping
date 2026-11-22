@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Preview Revisi Tahap 1 — Urai Kabel di Ujung (tanpa HUD kartu)</title>
+<style>
+  :root{
+    --bg:#0B0E14; --panel:#11151E; --panel2:#161B26; --line:#242B3A;
+    --txt:#DDE4F0; --muted:#8A94A8; --amber:#FFBF2E; --blue:#22B4FF;
+    --green:#4CD964; --red:#FF5D5D; --purple:#8B5CF6;
+    --orange:#E8731F; --grn2:#28B457; --blu2:#2E8FE0; --brn2:#B87A3E;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font:14px/1.5 "Segoe UI",Inter,system-ui,sans-serif; padding:22px 26px 40px;}
+  h1{font-size:17px; letter-spacing:.5px;}
+  h1 .tag{color:var(--amber); font-family:Consolas,monospace;}
+  h2{font-size:13px; color:var(--amber); font-family:Consolas,monospace; letter-spacing:1px; margin:26px 0 10px; border-bottom:1px solid var(--line); padding-bottom:6px;}
+  .sub{color:var(--muted); font-size:12px; margin-top:4px;}
+  .row{display:flex; gap:22px; flex-wrap:wrap;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px;}
+  .col{flex:1 1 380px;}
+  ol,ul{padding-left:20px;}
+  li{margin:4px 0;}
+  code{font-family:Consolas,monospace; font-size:12px; background:var(--panel2); padding:1px 5px; border-radius:4px; color:var(--blue);}
+  .del li::marker{color:var(--red);} .add li::marker{color:var(--green);}
+  /* --- demo canvas --- */
+  .demo-wrap{position:relative; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 10px 6px;}
+  #wb{display:block; width:100%; height:auto; border-radius:8px; cursor:default; touch-action:none;}
+  .demo-top{display:flex; justify-content:space-between; align-items:center; padding:2px 4px 8px; font-family:Consolas,monospace; font-size:11px; color:var(--muted);}
+  .chip{border:1px solid var(--line); border-radius:6px; padding:2px 8px;}
+  .chip b{color:var(--txt);}
+  .mode{display:flex; gap:10px; align-items:center; font-family:Consolas,monospace; font-size:11px;}
+  .mode label{cursor:pointer; color:var(--muted);}
+  .mode input{accent-color:var(--amber); vertical-align:-1px;}
+  .hintline{margin-top:8px; font-family:Consolas,monospace; font-size:12px; color:var(--blue); min-height:18px; padding:0 4px;}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); padding:10px 4px 2px;}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+  /* before/after */
+  .ba{display:flex; gap:14px; flex-wrap:wrap;}
+  .ba .box{flex:1 1 320px;}
+  .box h3{font-size:12px; font-family:Consolas,monospace; margin-bottom:8px;}
+  .box.no h3{color:var(--red);} .box.yes h3{color:var(--green);}
+  .mini-cards{display:flex; gap:10px;}
+  .mc{flex:1; border:2px solid; border-radius:6px; padding:9px 6px 6px; text-align:center; opacity:.75; position:relative;}
+  .mc .t{font-size:10px; font-weight:bold; font-family:Consolas,monospace; padding-right:14px;}
+  .mc .pat{height:16px; margin:6px 0 4px; border-radius:3px;
+    background:repeating-linear-gradient(45deg, var(--c) 0 4px, #eee 4px 8px);}
+  .mc .s{font-size:9px; color:var(--muted);}
+  .mc .x{position:absolute; top:3px; right:3px; background:var(--red); color:#fff; font-weight:bold; width:15px; height:15px; border-radius:50%; font-size:10px; line-height:15px;}
+  .arrowwrap{display:flex; align-items:center; font-size:26px; color:#B9C4D6; padding:0 6px;}
+  .qa{counter-reset:q;}
+  .qa li{margin:9px 0;}
+  .qa li::marker{content:"Q" counter(q) ". "; counter-increment:q; color:var(--amber); font-family:Consolas,monospace;}
+  .blue{color:var(--blue);} .am{color:var(--amber);} .gr{color:var(--green);} .mu{color:var(--muted);}
+  .pill{display:inline-block; font-family:Consolas,monospace; font-size:10px; border:1px solid var(--line); border-radius:20px; padding:1px 9px; margin-right:6px; color:var(--muted);}
+  .pill.on{border-color:var(--amber); color:var(--amber);}
+</style>
+</head>
+<body>
+
+<h1><span class="tag">REVISI TAHAP 1</span> — Urai kabel langsung di ujung kabel (tanpa HUD kartu)</h1>
+<div class="sub">Interaktif: <b class="am">tahan &amp; usap bolak-balik langsung pada tiap pasangan kawat di demo bawah</b> → pasangan terurai satu per satu. Ini yang minta diaudit.</div>
+
+<h2>▍DEMO INTERAKTIF — usap di pasangan kawat</h2>
+<div class="demo-wrap">
+  <div class="demo-top">
+    <span>TAHAP 1: KUPAS &amp; URAI — MATRAS (demo wireframe)</span>
+    <span class="mode">
+      <label><input type="radio" name="mode" value="free" checked> BEBAS (pilih mana saja)</label>
+      <label><input type="radio" name="mode" value="seq"> URUT (satu per satu)</label>
+      <span class="chip">Urai: <b id="cnt">0/4</b></span>
+    </span>
+  </div>
+  <canvas id="wb" width="1280" height="560"></canvas>
+  <div class="hintline" id="hint">&gt; USAP BOLAK-BALIK LANGSUNG DI PASANGAN KAWAT</div>
+  <div class="legend">
+    <span><i style="background:var(--orange)"></i>ORANYE</span>
+    <span><i style="background:var(--grn2)"></i>HIJAU</span>
+    <span><i style="background:var(--blu2)"></i>BIRU</span>
+    <span><i style="background:var(--brn2)"></i>COKELAT</span>
+    <span class="mu">— kiri: jaket PVC terkupas · kanan: 4 pasangan kusut keluar dari ujung</span>
+  </div>
+</div>
+<div class="sub" style="margin-top:8px;">Di game asli: sprite pasangan = <code>stage1/pair_&lt;warna&gt;_{twisted→untwisted}.png</code>; LUP 4x di kanan atas ikut menampilkan ujung kabel yang sama. Perilaku sprite: lilitan melonggar bertahap saat diusap, lurus penuh saat selesai + SFX per pasangan.</div>
+
+<h2>▍SEBELUM → SESUDAH</h2>
+<div class="ba">
+  <div class="box no">
+    <h3>✗ SEKARANG — kartu HUD (DIHAPUS)</h3>
+    <div class="mini-cards">
+      <div class="mc" style="border-color:var(--orange); --c:var(--orange)">
+        <div class="t" style="color:var(--orange)">PASANG 1: ORANYE</div>
+        <div class="pat"></div><div class="s">Lilitan Rapat</div>
+        <div class="x">✗</div></div>
+      <div class="mc" style="border-color:var(--grn2); --c:var(--grn2)">
+        <div class="t" style="color:var(--grn2)">PASANG 2: HIJAU</div>
+        <div class="pat"></div><div class="s">Lilitan Rapat</div>
+        <div class="x">✗</div></div>
+      <div class="mc" style="border-color:var(--blu2); --c:var(--blu2)">
+        <div class="t" style="color:var(--blu2)">PASANG 3: BIRU</div>
+        <div class="pat"></div><div class="s">Lilitan Rapat</div>
+        <div class="x">✗</div></div>
+      <div class="mc" style="border-color:var(--brn2); --c:var(--brn2)">
+        <div class="t" style="color:var(--brn2)">PASANG 4: COKELAT</div>
+        <div class="pat"></div><div class="s">Lilitan Rapat</div>
+        <div class="x">✗</div></div>
+    </div>
+    <ul class="del" style="margin-top:10px; font-size:12px;">
+      <li>Panel kartu <code>pairs_panel</code> + judul “2. URAI 4 PASANG LILITAN” + badge “USAP BOLAK-BALIK”</li>
+      <li>4 kartu + progress bar per kartu + label status “Lilitan Rapat / Renggang n/3 / Terurai”</li>
+      <li>Progress bar &amp; counter per pasangan (pindah jadi umpan balik di objek)</li>
+    </ul>
+  </div>
+  <div class="arrowwrap">→</div>
+  <div class="box yes">
+    <h3>✓ USULAN — interaksi di kabel itu sendiri</h3>
+    <ul class="add" style="font-size:12px;">
+      <li>Setelah kupas: <b>4 pasangan kusut keluar dari ujung jaket</b> (miring, kusut, tak rata) — “kabel berantakan dari ujung”</li>
+      <li><b>Usap langsung di pasangan</b> yang mau diurai (di matras; LUP 4x ikut tampil)</li>
+      <li>Lilitan <b>melonggar bertahap</b> mengikuti usapan → <b>lurus</b> saat selesai + SFX + kedip ✓ kecil di titik pasangan</li>
+      <li>“Urai: n/4” hanya 1 chip kecil di baris telemetry (bukan panel kartu)</li>
+      <li>Panel kartu dibuang → ruang bawah lega, fokus ke kabel</li>
+    </ul>
+  </div>
+</div>
+
+<h2>▍PILIHAN YANG PERLU KEPUTUSAN BAPAK</h2>
+<div class="card" style="font-size:13px;">
+  <span class="pill on">Q1</span>Mode urai: <b>BEBAS</b> (usap pasangan mana pun) vs <b>URUT</b> (dipaksa satu-satu dr oranye)? <span class="mu">— coba toggle di demo</span><br>
+  <span class="pill">Q2</span>Umpan balik saat mengusap: <b>busur progres kecil menempel di pasangan</b> (opsi A) vs <b>tanpa indikator, hanya sprite melonggar</b> (opsi B)?<br>
+  <span class="pill">Q3</span>Jumlah usapan: <b>3 tahap per pasangan</b> (rapat→renggang→lurus, seperti sekarang) vs <b>sekali usapan panjang langsung lurus</b>?<br>
+  <span class="pill">Q4</span>Chip “Urai: n/4” di telemetry: <b>tetap</b> vs <b>hapus juga</b> (full bersih)?<br>
+  <span class="pill">Q5</span>Selesai 4 pasangan: lanjut mekanik <b>SISIR</b> yang sudah ada (footer “Sapukan sisir…”) — tetap?<br>
+  <span class="pill">Q6</span>LUP 4x (kanan atas): biarkan pasif (ikut tampil saja) atau <b>bisa ikut diusap</b> juga?
+</div>
+
+<h2>▍CATATAN TEKNIS (untuk implementasi nanti)</h2>
+<ul class="mu" style="font-size:12px;">
+  <li>Hapus: <code>pairs_panel</code> + <code>pp_vbox</code> + <code>pair_grid</code> + 4 kartu + scrub_badge + <code>pair_status_labels/pair_progress_bars/pair_hint_labels</code> &amp; semua tulisannya.</li>
+  <li>Pertahankan: <code>_on_pair_scrub_input</code> (akumulasi usapan) tapi target = sprite pasangan di matras (sudah ada <code>pair_visual_nodes</code> 2×2 → diubah posisi jadi kipas keluar dari ujung jaket).</li>
+  <li>Sprite: pakai <code>pair_&lt;warna&gt;_twisted / _untwisted</code> yang ada; “kusut” = posisi/rotasi acak tetap (bukan sprite baru) + wobble saat diusap.</li>
+  <li>Lulus-gate audit layout yang sudah terpasang tetap dipatuhi (flags=0).</li>
+</ul>
+
+<script>
+const cvs = document.getElementById('wb');
+const ctx = cvs.getContext('2d');
+const W = cvs.width, H = cvs.height;
+const COLORS = [
+  {k:'orange', c:'#E8731F', name:'ORANYE'},
+  {k:'green',  c:'#28B457', name:'HIJAU'},
+  {k:'blue',   c:'#2E8FE0', name:'BIRU'},
+  {k:'brown',  c:'#B87A3E', name:'COKELAT'},
+];
+const END = {x: 560, y: H/2};           // ujung jaket tempat kawat keluar
+const JA = [-0.42, -0.14, 0.14, 0.42];  // sudut kipas 4 pasangan (rad)
+const BOW = [-26, 38, -34, 22];          // “kusut”: lengkung bawaan tiap pasangan
+const JIT = [[6,-10],[-8,14],[10,-6],[-6,8]];
+const LEN = 560;
+const p = [0,0,0,0];        // progres urai 0..1 per pasangan
+let mode = 'free';
+let active = -1;            // pasangan sedang diusap
+let activeLast = null;
+let scrubAcc = 0;
+const TARGET = 220;         // jarak usapan utk 1 langkah
+const STEP = 1/3;           // 3 tahap
+
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',e=>{
+  mode = e.target.value; hint('> MODE: ' + (mode==='free'?'BEBAS — usap pasangan mana saja':'URUT — mulai dari ORANYE, satu per satu'));
+}));
+
+function pathPoint(i, t){
+  const a = JA[i], spare = 1 - p[i]*0.72;   // pasangan lurus pelan saat terurai
+  const ang = a * spare;
+  const bow = BOW[i] * (1-p[i]) * spare * 0.5;
+  const jx = JIT[i][0]*(1-p[i]), jy = JIT[i][1]*(1-p[i]);
+  const nx = Math.cos(ang), ny = Math.sin(ang);
+  const px = -ny, py = nx;                   // arah tegak lurus
+  const bowOff = Math.sin(Math.PI*t) * bow;
+  return {
+    x: END.x + nx*LEN*t + px*bowOff + jx*t,
+    y: END.y + ny*LEN*t + py*bowOff + jy*t,
+    px, py
+  };
+}
+function wire(i, s, t){                       // s=+1 / -1 dua kawat
+  const pt = pathPoint(i, t);
+  const amp = 13 * (1 - p[i]*0.88);           // amplitudo lilitan mengecil saat terurai
+  const frq = (1-p[i]) * 5.5;                 // jumlah lilitan berkurang
+  const off = Math.sin(t*frq*Math.PI*2 + i*1.7) * amp * s;
+  return {x: pt.x + pt.px*off, y: pt.y + pt.py*off};
+}
+function drawPair(i, ghost){
+  const col = COLORS[i].c;
+  const N = 120;
+  // dua kawat: putih + warna
+  for (const [s, cc, lw] of [[1,'#F2F2F2',5],[ -1, col, 5]]){
+    ctx.beginPath();
+    for (let n=0;n<=N;n++){
+      const t = n/N, w = wire(i, s, t);
+      n? ctx.lineTo(w.x, w.y) : ctx.moveTo(w.x, w.y);
+    }
+    ctx.globalAlpha = ghost? 0.35 : 1;
+    ctx.lineWidth = lw; ctx.strokeStyle = cc; ctx.lineCap='round';
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+function findPair(mx, my){
+  let best=-1, bd=26;
+  for (let i=0;i<4;i++){
+    if (mode==='seq'){
+      const next = p.findIndex(v=>v<0.999);
+      if (i!==next && p[i]<0.999) continue;
+    }
+    if (p[i]>=0.999) continue;
+    for (let n=0;n<=60;n++){
+      const t=n/60, w=wire(i,1,t);
+      const d=Math.hypot(w.x-mx, w.y-my);
+      if (d<bd){ bd=d; best=i; }
+    }
+  }
+  return best;
+}
+function hint(txt){ document.getElementById('hint').textContent = '> ' + txt; }
+
+function plateLabel(txt, x, y, color, size){
+  ctx.font = '700 '+size+'px Consolas,monospace';
+  const wdt = ctx.measureText(txt).width;
+  ctx.fillStyle = 'rgba(9,12,17,.94)';
+  ctx.beginPath(); ctx.roundRect(x-10, y-16, wdt+20, size+15, 8); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = color; ctx.fillText(txt, x, y+3);
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // matras grid
+  ctx.fillStyle = '#141A24'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = 'rgba(90,110,140,.12)'; ctx.lineWidth = 1;
+  for (let x=0;x<W;x+=64){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y=0;y<H;y+=64){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  // jaket PVC kiri → ujung
+  const jh = 96;
+  const jg = ctx.createLinearGradient(0, END.y-jh/2, 0, END.y+jh/2);
+  jg.addColorStop(0,'#7E8794'); jg.addColorStop(.5,'#6B7280'); jg.addColorStop(1,'#59616E');
+  ctx.fillStyle = jg;
+  ctx.beginPath(); ctx.roundRect(70, END.y-jh/2, END.x-70, jh, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 2;
+  for (let yy = END.y-jh/2+18; yy < END.y+jh/2-6; yy += 16){
+    ctx.beginPath(); ctx.moveTo(80, yy); ctx.lineTo(END.x-14, yy); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(70, END.y-jh/2+6, END.x-70, 3);
+  ctx.fillStyle = '#7A828F'; ctx.fillRect(END.x-6, END.y-jh/2, 6, jh); // bibir jaket
+  // (label utama digambar paling akhir agar di atas kabel)
+
+  // pasangan: yang belum selesai digambar; yang aktif terakhir (di atas)
+  const order = [0,1,2,3].filter(i=>p[i]<0.999);
+  if (active>=0 && order.includes(active)) order.splice(order.indexOf(active),1), order.push(active);
+  for (const i of order) drawPair(i, mode==='seq' && active!==i && p[i]<0.999 && nextIdx()!==i);
+  // pasangan selesai: garis lurus rapi
+  for (let i=0;i<4;i++) if (p[i]>=0.999){
+    const col = COLORS[i].c;
+    for (const [s, cc] of [[1,'#F2F2F2'],[-1,col]]){
+      ctx.beginPath();
+      for (let n=0;n<=40;n++){
+        const t=n/40, a=JA[i]*0.28, off=s*3.2;
+        const px=-Math.sin(a), py=Math.cos(a);
+        const x=END.x+Math.cos(a)*LEN*t+px*off, y=END.y+Math.sin(a)*LEN*t+py*off;
+        n? ctx.lineTo(x,y): ctx.moveTo(x,y);
+      }
+      ctx.lineWidth=5; ctx.strokeStyle=cc; ctx.lineCap='round'; ctx.stroke();
+    }
+    // ✓ kecil di tengah pasangan
+    const mid = {x: END.x+Math.cos(JA[i]*0.28)*LEN*0.55+10, y: END.y+Math.sin(JA[i]*0.28)*LEN*0.55-24};
+    ctx.fillStyle = 'rgba(11,14,20,.85)';
+    ctx.beginPath(); ctx.arc(mid.x,mid.y,13,0,7); ctx.fill();
+    ctx.strokeStyle='#4CD964'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(mid.x-6,mid.y); ctx.lineTo(mid.x-1,mid.y+5); ctx.lineTo(mid.x+6,mid.y-5); ctx.stroke();
+  }
+  // busur progres pasangan aktif (umpan balik on-object)
+  if (active>=0 && p[active]<0.999){
+    const w = wire(active,1,0.55), col=COLORS[active].c;
+    ctx.beginPath(); ctx.arc(w.x, w.y, 24, -Math.PI/2, -Math.PI/2 + p[active]*Math.PI*2);
+    ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap='round'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(w.x, w.y, 24, 0, 7);
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  // label nama pasangan — kolom kanan di luar ujung kabel + garis penunjuk (anti-tumpuk)
+  for (let i=0;i<4;i++){
+    const e = pathPoint(i, 1.0);
+    const done = p[i]>=0.999;
+    const ax = e.x - 8;
+    const cy = Math.max(56, Math.min(504, e.y));
+    ctx.strokeStyle = 'rgba(150,160,180,.4)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ax, e.y); ctx.lineTo(1148, cy); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ax, e.y, 5, 0, 7); ctx.fillStyle = COLORS[i].c; ctx.fill();
+    plateLabel(COLORS[i].name + (done?' ✓':''), 1152, cy, done? '#4CD964' : COLORS[i].c, 15);
+  }
+  // label utama — paling atas
+  plateLabel('JAKET PVC TERKUPAS', 96, END.y-jh/2-8, 'rgba(255,191,46,.95)', 16);
+  plateLabel('UJUNG KABEL → 4 PASANGAN KUSUT', 568, 54, 'rgba(190,200,215,.95)', 15);
+}
+function nextIdx(){ return p.findIndex(v=>v<0.999); }
+
+// ---- input ----
+function toCanvas(e){
+  const r = cvs.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height};
+}
+cvs.addEventListener('pointerdown', e=>{
+  const {x,y} = toCanvas(e);
+  const i = findPair(x,y);
+  if (i>=0){ active=i; scrubAcc=0; activeLast=null; cvs.setPointerCapture(e.pointerId); cvs.style.cursor='grabbing';
+    hint('MENGURAI ' + COLORS[i].name + ' — usap bolak-balik…'); }
+});
+cvs.addEventListener('pointermove', e=>{
+  const {x,y} = toCanvas(e);
+  if (active<0){ cvs.style.cursor = findPair(x,y)>=0? 'grab':'default'; return; }
+  if (p[active]>=0.999){ active=-1; return; }
+  const last = activeLast; activeLast = {x,y};
+  if (last){
+    scrubAcc += Math.hypot(x-last.x, y-last.y);
+    if (scrubAcc >= TARGET){
+      scrubAcc = 0;
+      const before = p[active];
+      p[active] = Math.min(1, p[active] + STEP);
+      if (before<1 && p[active]>=1){
+        hint(COLORS[active].name + ' TERURAI ✓ — ' + (4-p.filter(v=>v<0.999).length) + '/4');
+        active=-1; activeLast=null;
+        updCnt();
+        return;
+      }
+      hint('MENGURAI ' + COLORS[active].name + '… ' + Math.round(p[active]*3) + '/3 lilitan terlepas');
+    }
+  }
+});
+cvs.addEventListener('pointerup', ()=>{ active=-1; activeLast=null; cvs.style.cursor='default'; });
+cvs.addEventListener('pointerleave', ()=>{ if(active<0) cvs.style.cursor='default'; });
+function updCnt(){ document.getElementById('cnt').textContent = p.filter(v=>v>=0.999).length + '/4'; }
+updCnt();
+(function loop(){ draw(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

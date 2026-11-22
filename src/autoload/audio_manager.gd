@@ -69,6 +69,14 @@ func play_bgm(track_name: String) -> void:
 		path = "res://assets/audio/bgm/bgm_kos_morning.wav"
 	elif track_name == "office":
 		path = "res://assets/audio/bgm/bgm_office_tech.wav"
+	elif track_name == "credits" or track_name == "menu":
+		path = "res://assets/audio/bgm/bgm_menu.ogg"
+		if not ResourceLoader.exists(path):
+			path = "res://assets/audio/bgm/bgm_menu.wav"
+	elif track_name == "lab":
+		path = "res://assets/audio/bgm/bgm_lab_ambient.ogg"
+		if not ResourceLoader.exists(path):
+			path = "res://assets/audio/bgm/bgm_lab_ambient.wav"
 	
 	if path != "" and ResourceLoader.exists(path):
 		var stream = load(path)

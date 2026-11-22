@@ -1,0 +1,449 @@
+"""
+Script Generator GDD Patch & Ping: LAN Operations
+Menggunakan template resmi Indie Game Academy .docx dan mengekspor ke .pdf via Word COM.
+Sesuai format dan struktur bab GDD OROS Kelompok 3 Final.
+Bebas emoji 100%.
+"""
+
+import os
+import sys
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
+TEMPLATE = r"C:/Users/WA/AppData/Local/hermes/attachments/Game Design Document Template - Indie Game Academy.docx"
+OUT_DOCX = r"C:/Users/WA/Documents/Patch_And_Ping_Game/docs/GDD_Patch_And_Ping_Kelompok3.docx"
+OUT_PDF = r"C:/Users/WA/Documents/Patch_And_Ping_Game/docs/GDD_Patch_And_Ping_Kelompok3.pdf"
+GAME_LOGO = r"C:/Users/WA/Documents/Patch_And_Ping_Game/assets/sprites/ui/game_logo_transparent.png"
+
+doc = Document(TEMPLATE)
+
+# Hapus seluruh elemen paragraf/tabel bawaan template, pertahankan sectPr
+body = doc.element.body
+for el in list(body):
+    if el.tag.endswith("}sectPr"):
+        continue
+    body.remove(el)
+
+def P(text="", style=None, bold=False, size=None, color=None, align=None):
+    p = doc.add_paragraph()
+    if style:
+        p.style = doc.styles[style]
+    r = p.add_run(text)
+    r.bold = bold
+    if size:
+        r.font.size = Pt(size)
+    if color:
+        r.font.color.rgb = RGBColor(*color)
+    if align is not None:
+        p.alignment = align
+    return p
+
+def H2(t): return P(t, style="Heading 2")
+def H3(t): return P(t, style="Heading 3")
+def H4(t): return P(t, style="Heading 4")
+
+def BODY(t):
+    p = doc.add_paragraph()
+    r = p.add_run(t)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(11)
+    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.line_spacing = 1.15
+    return p
+
+def BUL(t):
+    p = doc.add_paragraph()
+    try:
+        p.style = doc.styles["List Bullet"]
+        r = p.add_run(t)
+    except KeyError:
+        r = p.add_run("- " + t)
+        p.paragraph_format.left_indent = Inches(0.25)
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(11)
+    p.paragraph_format.space_after = Pt(2)
+    return p
+
+def grid_borders(table):
+    tbl = table._tbl
+    tblPr = tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        e = OxmlElement(f"w:{edge}")
+        e.set(qn("w:val"), "single")
+        e.set(qn("w:sz"), "6")
+        e.set(qn("w:color"), "666666")
+        borders.append(e)
+    tblPr.insert_element_before(borders, "w:shd", "w:tblLayout", "w:tblCellMar", "w:tblLook")
+
+# ================= COVER =================
+P("Game Design Document (GDD)", style="Title", align=WD_ALIGN_PARAGRAPH.CENTER)
+sub = P("Patch & Ping: LAN Operations", style="Subtitle", align=WD_ALIGN_PARAGRAPH.CENTER)
+
+# Logo Patch & Ping di tengah (transparent, aman di kertas putih)
+if os.path.exists(GAME_LOGO):
+    logo_p = doc.add_paragraph()
+    logo_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    logo_p.add_run().add_picture(GAME_LOGO, width=Inches(3.0))
+
+P("", )
+cap = P("Built with Godot Engine 4.7.2 - Engine logo: Andrea Calabro, CC BY 4.0", align=WD_ALIGN_PARAGRAPH.CENTER)
+for r in cap.runs:
+    r.font.size = Pt(9)
+    r.italic = True
+
+# Tim Pengembang: KELOMPOK 3
+P("", )
+P("KELOMPOK 3", bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, color=(0x43, 0x43, 0x43))
+team = doc.add_table(rows=4, cols=3)
+grid_borders(team)
+team.alignment = WD_TABLE_ALIGNMENT.CENTER
+rows = [
+    ("Nama", "NIM", "Peran"),
+    ("Muhammad Rayhan Najib", "240533600012", "Lead Programmer & System Integrator"),
+    ("M. Faizun Ni'am", "240533600539", "Audio Composer, Level Designer & QA Lead"),
+    ("Luigy M. C. Liem Saunoah", "240533605298", "2D Pixel Artist & UI/UX Designer"),
+]
+for i, row in enumerate(rows):
+    cells = team.rows[i].cells
+    for j, val in enumerate(row):
+        para = cells[j].paragraphs[0]
+        r = para.add_run(val)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(11)
+        if i == 0:
+            r.bold = True
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+P("", )
+P("Workshop Pengembangan Perangkat Lunak dan Gim (PPLG) - Universitas Negeri Malang, 2026", align=WD_ALIGN_PARAGRAPH.CENTER)
+P("Dosen Pengampu: Harits Ar Rosyid, S.T., M.T., Ph.D.", align=WD_ALIGN_PARAGRAPH.CENTER)
+P("Asisten Praktikum: Sulthan", align=WD_ALIGN_PARAGRAPH.CENTER)
+P("Versi 2.1 - 11 November 2026", align=WD_ALIGN_PARAGRAPH.CENTER)
+doc.add_page_break()
+
+# ================= TABLE OF CONTENTS =================
+P("Table of contents", style="Heading 2")
+toc_entries = [
+    (1, "1. Introduction"),
+    (2, "1.1. Scope of the document"),
+    (2, "1.2. Elevator pitch"),
+    (1, "2. Game Overview"),
+    (2, "2.1. Game concept"),
+    (2, "2.2. Audience"),
+    (2, "2.3. Genre"),
+    (2, "2.4. Setting"),
+    (2, "2.5. World structure"),
+    (2, "2.6. Player"),
+    (2, "2.7. Core loop"),
+    (2, "2.8. Look & Feel"),
+    (1, "3. Gameplay"),
+    (2, "3.1. Objectives"),
+    (2, "3.2. Progression"),
+    (3, "3.2.1. Difficulty curve"),
+    (2, "3.3. Play flow"),
+    (2, "3.4. Difficulty"),
+    (1, "4. Mechanics"),
+    (2, "4.1. Rules"),
+    (2, "4.2. Game universe"),
+    (2, "4.3. Physics"),
+    (2, "4.4. Economy"),
+    (2, "4.5. Character movement"),
+    (2, "4.6. Player interaction"),
+    (3, "4.6.1. Game menus"),
+    (3, "4.6.2. Saving"),
+    (3, "4.6.3. Game options"),
+    (2, "4.7. Assets"),
+    (1, "5. Graphics and audio"),
+    (2, "5.1. Visual system"),
+    (3, "5.1.1. Player camera"),
+    (3, "5.1.2. Landscape"),
+    (2, "5.2. Interface"),
+    (2, "5.3. Audio system"),
+    (3, "5.3.1. Game music"),
+    (3, "5.3.2. Audio look & feel"),
+    (1, "6. Story and narrative"),
+    (2, "6.1. Backstory"),
+    (2, "6.2. Main plot"),
+    (3, "6.2.1. Plot progression"),
+    (2, "6.3. Cutscenes"),
+    (1, "7. Characters"),
+    (2, "7.1. Main characters"),
+    (2, "7.2. Supporting characters"),
+    (2, "7.3. Enemies"),
+    (1, "8. Game world"),
+    (2, "8.1. Look & Feel of the world"),
+    (2, "8.2. Locations"),
+    (2, "8.3. Levels"),
+    (3, "8.3.1. Tutorial levels"),
+    (3, "8.3.2. Main levels"),
+    (3, "8.3.3. Optional levels"),
+]
+
+for lvl, txt in toc_entries:
+    tp = doc.add_paragraph()
+    tr = tp.add_run(txt)
+    tr.font.name = "Times New Roman"
+    tr.font.size = Pt(11)
+    tr.bold = (lvl == 1)
+    tp.paragraph_format.left_indent = Inches(0.0 + 0.30 * (lvl - 1))
+    tp.paragraph_format.space_after = Pt(2)
+    tp.paragraph_format.space_before = Pt(5 if lvl == 1 else 0)
+doc.add_page_break()
+
+# ================= 1. INTRODUCTION =================
+H2("1. Introduction")
+H3("1.1. Scope of the document")
+BODY("Dokumen Game Design Document (GDD) ini disusun sebagai dokumen spesifikasi teknis dan perancangan game resmi bagi tim pengembang internal Kelompok 3 serta dosen pengampu mata kuliah Workshop Pengembangan Perangkat Lunak dan Gim (PPLG), Fakultas Teknik, Universitas Negeri Malang. Dokumen ini mendefinisikan visi game, mekanisme teknis, arsitektur perangkat lunak Godot Engine 4.7.2, perancangan antarmuka (UI/UX), soundscape audio, integrasi kurikulum vokasi, serta panduan pengujian untuk gim edukasi berjudul 'Patch & Ping: LAN Operations'. Dokumen ini berfungsi sebagai acuan tunggal (single source of truth) dalam pengembangan rekayasa gim dan tidak ditujukan bagi kepentingan komersial eksternal.")
+
+H3("1.2. Elevator pitch")
+BODY("Patch & Ping: LAN Operations adalah gim simulasi teknisi jaringan 2D retro pixel art yang menggabungkan presisi mekanik perakitan kabel fisik UTP/STP pada meja kerja close-up interaktif (workbench view) dengan penelusuran topologi jaringan komputer skala laboratorium (overworld view) dan diagnostik ICMP terminal CLI secara real-time. Pemain berperan sebagai teknisi jaringan muda yang harus menyelesaikan tiket insiden downtime di bawah tekanan batas waktu ujian CBT sekolah, gangguan interferensi elektromagnetik kantor startup, hingga kerapatan rak server NOC data center kampus untuk memastikan 100% konektivitas paket data tanpa packet loss.")
+
+# ================= 2. GAME OVERVIEW =================
+H2("2. Game Overview")
+H3("2.1. Game concept")
+BODY("Gim memadukan genre simulasi fisik berorientasi teka-teki (puzzle physical simulation) dengan manajemen waktu teknis. Pemain menerima tiket keluhan gangguan jaringan (trouble ticket) pada suatu lokasi infrastruktur. Pemain berjalan mengeksplorasi ruangan, memeriksa workstation client dan switch rack, mengambil bahan kabel, beralih ke layar workbench untuk mengupas jaket kabel, menyusun urutan 8 pin tembaga sesuai standar T568A atau T568B, melakukan crimping konektor RJ-45, menguji kabel dengan continuity tester, memasang kabel patch cord ke port yang tepat, dan mengeksekusi uji konektivitas command line ICMP ping dari terminal komputer.")
+
+H3("2.2. Audience")
+BODY("Target audiens utama adalah siswa Sekolah Menengah Kejuruan (SMK) program keahlian Teknik Jaringan Komputer dan Telekomunikasi (TJKT) serta Rekayasa Perangkat Lunak (PPLG) pada jenjang Fase F, mahasiswa pendidikan teknik informatika, dan instruktur laboratorium jaringan. Target audiens sekunder adalah penggemar gim simulasi teknis retro (seperti PC Building Simulator dan Shenzhen I/O) yang menyukai mekanisme rekayasa kabel dan pemecahan masalah logika jaringan.")
+
+H3("2.3. Genre")
+BODY("2D Top-Down Technical Simulation / Network Hardware Puzzle / Educational Serious Game. Dirancang untuk mode single-player lokal pada platform PC Desktop (Windows) dan Web HTML5.")
+
+H3("2.4. Setting")
+BODY("Berlatar pada tiga fasilitas infrastruktur teknologi informasi modern di lingkungan pendidikan dan perkantoran: Laboratorium Komputer CBT SMK Negeri, Gedung Perkantoran Startup Teknologi Dua Lantai, dan Ruang Network Operations Center (NOC) Data Center Kampus. Lingkungan didesain autentik dengan jajaran meja komputer berkabel semrawut, patch panel 24-port, rack server berkedip, serta kabel ducting industri.")
+
+H3("2.5. World structure")
+BODY("Permainan tersusun atas 3 level utama diskrit berbasis skenario kasus kurikulum resmi. Navigasi level diakses melalui menu Job Dispatch Terminal yang memaparkan deskripsi insiden, topologi jaringan target, tipe kabel yang dibutuhkan, serta target batas toleransi latensi dan packet loss. Level 2 terbuka setelah Level 1 diselesaikan dengan evaluasi minimal Rank B, dan Level 3 terbuka setelah Level 2 tuntas dengan evaluasi minimal Rank A. Tidak ada sistem open-world; tiap level merupakan scene ruangan mandiri dengan transisi kamera dual-perspective.")
+
+H3("2.6. Player")
+BODY("Pemain mengendalikan teknisi jaringan lapangan (Field Technician) bernama Rayhan yang dibantu oleh rekan tim spesialis hardware dan audio inspeksi. Teknisi memiliki atribut stamina, kapasitas inventaris saku (konektor RJ-45 cadangan, pelindung kabel boot cover, stripper, dan crimping tool), serta terminal PDA diagnostik untuk membaca status tiket pekerjaan.")
+
+H3("2.7. Core loop")
+BODY("Menerima Tiket Insiden -> Analisis Topologi & Deteksi Titik Putus -> Mengambil Bahan Kabel & Menuju Meja Kerja (Workbench) -> Mengupas Jaket UTP/STP & Menyusun 8 Pin Warna (T568A/T568B) -> Crimping RJ-45 & Pengujian LED Tester -> Memasang Kabel Patch ke Port Workstation & Switch -> Buka Terminal CLI & Ketik 'ping <ip_address>' -> Verifikasi Latensi <10ms dan Packet Loss 0% -> Tiket Selesai, Menerima Evaluasi Rank & Network Credits (NC) -> Belanja Tool Upgrade di Toko Lab -> Lanjut ke Level Berikutnya.")
+
+H3("2.8. Look & Feel")
+BODY("Look (Gaya Visual): Seni piksel 16-bit retro beresolusi native 1280x720 (skala pixel art 2x) dengan texture filter Nearest tanpa blur. Palet warna didasarkan pada Dark Industrial Slate (#1A1E29) sebagai warna dasar, Cyber Cyan (#00E5FF) untuk aksen antarmuka teknologi, Amber Gold (#FFB300) untuk elemen interaktif dan mata uang NC, serta Emerald Green (#00E676) dan Crimson Red (#FF1744) untuk indikator LED konektivitas jaringan. Feel (Sensasi Bermain): Taktil, memuaskan, dan realistis. Suara klik saat pin RJ-45 terkunci, dengungan fan server rack di latar belakang, serta getaran layar halus saat paket ICMP pertama kali menerima sinyal reply berlatensi rendah memberikan kepuasan kerja teknis yang nyata.")
+
+# ================= 3. GAMEPLAY =================
+H2("3. Gameplay")
+H3("3.1. Objectives")
+BUL("Sasaran Utama: Memulihkan konektivitas jaringan seluruh node target sebelum batas waktu insiden habis dengan mencapai Packet Loss 0% dan Link Latency memenuhi standar SLA.")
+BUL("Sasaran Sekunder: Menjaga Signal Integrity kabel di atas 90%, tidak membuang-buang konektor RJ-45 akibat salah urutan pin, menyelesaikan pekerjaan di bawah estimasi waktu standar, dan meraih sertifikasi kelulusan Rank S di setiap level.")
+
+H3("3.2. Progression")
+BODY("Progresi In-Run: Pada awal level, workstation client berstatus offline (LED port mati, terminal mengeluarkan respons 'Destination Host Unreachable'). Pemain memecahkan teka-teki perakitan kabel, memasang patch cord, dan menjalankan ping untuk mengaktifkan satu per satu komputer hingga seluruh topologi menyala hijau (LED Link/Act berkedip aktif). Progresi Meta: Setiap tiket yang selesai memberikan Network Credits (NC). NC disimpan permanen di SaveManager untuk membuka peralatan kerja mutakhir: Auto-Wire Straightener (meratakan pilinan tembaga lebih cepat), Shielded Crimper (mengurangi risiko pin miring), dan Advanced Cable Tester (menampilkan grafik crosstalk dB).")
+
+H4("3.2.1. Difficulty curve")
+BODY("Kurva kesulitan dirancang meningkat secara terukur sesuai taksonomi materi kejuruan: Level 1 (Lab CBT) berfokus pada kabel UTP Cat5e Straight-Through (standar T568B ke T568B) untuk menghubungkan PC client ke Switch tanpa gangguan eksternal. Level 2 (Startup Office) memperkenalkan standar Crossover (T568A ke T568B) untuk menghubungkan Switch Distribution ke Core Switch, ditambah rintangan jalur kabel yang melintasi kabel daya listrik PLN sehingga menimbulkan interferensi elektromagnetik jika tidak diberi pelindung. Level 3 (Data Center NOC) menuntut kabel STP/FTP Shielded Cat6A dengan grounding kabel tembusan, kerapatan port 24-port yang rawan salah colok loopback (broadcast storm), dan batas toleransi latensi ketat di bawah 2 milidetik.")
+
+H3("3.3. Play flow")
+BODY("Layar Splash Logo Godot & Patch-Ping -> Main Menu -> Job Dispatch Terminal (Pilih Tiket Kasus) -> Cutscene Singkat Arahan Dosen/Kepala Lab -> Overworld Lab (Teknisi berjalan mengambil bahan) -> Transisi Zoom Workbench (Interaksi mekanik kupas, tata urutan 8 kabel, crimping, test) -> Kembali ke Overworld (Instalasi kabel fisik ke port) -> Buka Terminal Virtual PC -> Ketik perintah ping dan amati echo reply -> Dialog Penyelesaian & Rangkuman Evaluasi Skor (Perhitungan Akurasi Urutan, Signal Integrity, Waktu, dan Rank S/A/B/C) -> Simpan Progres -> Kembali ke Menu Pemilihan Misi.")
+
+H3("3.4. Difficulty")
+BODY("Tingkat kesulitan diatur secara intrinsik melalui kompleksitas kabel dan batas waktu operasional (NORMAL pada Level 1, HARD pada Level 2, dan EXPERT pada Level 3). Kesalahan penataan urutan kabel mengakibatkan kegagalan uji continuity tester (LED tester melompati pin atau menyala silang), sehingga pemain wajib memotong konektor dan mengulang dari stok konektor terbatas.")
+
+# ================= 4. MECHANICS =================
+H2("4. Mechanics")
+H3("4.1. Rules")
+BUL("Standar Pengkabelan TIA/EIA-568B: Pin 1 (Putih-Oranye), Pin 2 (Oranye), Pin 3 (Putih-Hijau), Pin 4 (Biru), Pin 5 (Putih-Biru), Pin 6 (Hijau), Pin 7 (Putih-Cokelat), Pin 8 (Cokelat).")
+BUL("Standar Pengkabelan TIA/EIA-568A: Pin 1 (Putih-Hijau), Pin 2 (Hijau), Pin 3 (Putih-Oranye), Pin 4 (Biru), Pin 5 (Putih-Biru), Pin 6 (Oranye), Pin 7 (Putih-Cokelat), Pin 8 (Cokelat).")
+BUL("Kabel Straight-Through (T568B ke T568B): Wajib digunakan untuk menghubungkan perangkat berbeda fungsi (PC Workstation ke Switch/Hub). Menggunakan Crossover pada jalur ini menghasilkan status 'Cable Type Mismatch' dan link down.")
+BUL("Kabel Crossover (T568A ke T568B): Wajib digunakan untuk menghubungkan perangkat setingkat (Switch ke Switch, atau Router ke Router tanpa fitur Auto-MDIX).")
+BUL("Aturan Kupas Jaket PVC: Panjang kupasan ideal adalah 12 mm hingga 14 mm. Jika kupasan <10 mm, kabel tidak mencapai ujung pin konektor RJ-45 (Open Circuit). Jika kupasan >16 mm, pilinan kabel terbuka terlalu banyak sehingga memicu Crosstalk Noise yang menurunkan Signal Integrity.")
+BUL("Mekanisme Crimping: Tang crimping ditekan hingga gauge mencapai zona hijau (tekanan 100%). Tekanan kurang mengakibatkan pin tidak menusuk tembaga; tekanan berlebih meretakkan klip pengunci konektor RJ-45.")
+BUL("Uji Kontinuitas 8-LED: Tester menyalakan LED 1 hingga 8 secara berurutan. Kabel lurus sempurna menyalakan LED master dan remote secara paralel (1-1, 2-2, ..., 8-8).")
+BUL("Diagnostik ICMP Ping: Terminal menerima perintah 'ping [IP_Target]'. Algoritma menghitung RTT berdasarkan formula: RTT = Base_Latency + (100 - Signal_Integrity) * 0.5 + Jitter_Noise.")
+
+H3("4.2. Game universe")
+BODY("Sistem Simulasi Jaringan Tersembunyi: Game menjalankan modul NetworkSimulationManager yang mengelola graph topologi virtual di belakang layar. Setiap port switch memiliki state (UP, DOWN, ERROR_LOOP, HIGH_NOISE). Jika pemain salah mencolokkan kedua ujung kabel ke switch yang sama tanpa fitur Spanning Tree, switch mengalami loopback broadcast storm yang menonaktifkan seluruh port dalam waktu 5 detik.")
+
+H3("4.3. Physics")
+BODY("Fisika 2D Kinematik Top-Down: Pergerakan teknisi menggunakan CharacterBody2D dengan kalkulasi peredaman inersia (akselerasi 1000 px/s, deselerasi 1200 px/s) dan sistem tabrakan statis dengan meja, rak server, dan dinding lab. Pada layar Workbench, kabel tembaga menggunakan fisika drag-and-drop 2D dengan slotting snapping magnetis pada posisi 8 pin konektor RJ-45.")
+
+H3("4.4. Economy")
+BODY("Mata uang tunggal: Network Credits (NC). Pemain memperoleh NC dari penyelesaian tiket (Level 1: 150 NC, Level 2: 300 NC, Level 3: 500 NC) ditambah bonus akurasi pin 100% (+50 NC). Alokasi belanja: Pembelian konektor RJ-45 Gold-Plated (50 NC), CAT6 Boot Cover Anti-Kink (40 NC), Stripper Presisi (120 NC), dan Skin Jaket Teknisi Lab (200 NC).")
+
+H3("4.5. Character movement")
+BODY("Pergerakan 8-arah menggunakan tombol WASD atau Arrow Keys dengan kecepatan gerak 160 px/s. Tombol E atau Space digunakan untuk berinteraksi dengan meja kerja, rak switch, dan terminal komputer. Di layar Workbench, navigasi sepenuhnya dikendalikan oleh mouse (klik kiri untuk menyeret urutan warna pin, klik kanan untuk memotong ulang, dan drag slider tang crimping).")
+
+H3("4.6. Player interaction")
+BUL("Interaksi Lingkungan: Mengambil roll kabel UTP, membuka rak server kabinet, dan menghubungkan konektor ke port RJ-45 dinding.")
+BUL("Interaksi Workbench: Memutar kabel untuk mengupas jaket, mengurutkan 8 kabel tembaga berwarna ke slot pin 1-8, memasukkan pin ke badan konektor transparan, menekan tuas tang crimping, dan memasukkan kabel ke tester.")
+BUL("Interaksi Terminal: Mengetik perintah keyboard pada konsol CLI monospaced (ping, traceroute, ipconfig, clear, help).")
+
+H4("4.6.1. Game menus")
+BODY("Main Menu (START OPERATION, LAB DISPATCH, EQUIPMENT SHOP, SETTINGS, CREDITS, EXIT) bernuansa retro monitor CRT dengan scanlines halus. Pause Modal dapat dibuka kapan saja menggunakan tombol ESC dengan opsi RESUME, RESTART LEVEL, SETTINGS, dan EXIT TO DISPATCH. Seluruh tombol menu memiliki feedback audio klik mekanik sakelar industri.")
+
+H4("4.6.2. Saving")
+BODY("Sistem penyimpanan otomatis (auto-save) berbasis berkas aman JSON di path 'user://save_game.json'. Menyimpan data profil teknisi, akumulasi Network Credits, status penyelesaian tiket dan perolehan Rank per level, inventaris peralatan yang dimiliki, serta konfigurasi audio dan tampilan.")
+
+H4("4.6.3. Game options")
+BODY("Pengaturan volume Audio Bus (Master, BGM, SFX, Terminal Beep), Fullscreen Toggle, Efek Layar Monitor CRT (On/Off), Kecepatan Teks Terminal CLI (Normal/Cepat/Instan), serta Panduan Skema Pin T568A/B (Bantuan On-Screen On/Off).")
+
+H3("4.7. Assets")
+BUL("Sprite 2D: Karakter teknisi walking animation 4-arah, ubin lab CBT dan data center 32x32, rak switch 24-port dengan lampu animasi kedip LED, close-up UTP stripper, 8 helai urutan kabel tembaga terurai, konektor RJ-45 transparan, tang crimping baja, dan unit continuity tester.")
+BUL("UI Elements: Antarmuka jendela terminal CLI hijau monospaced, dialog box instruksi dosen, HUD stamina dan timer, indikator LED 8 pin, serta panel evaluasi Rank akhir.")
+BUL("Audio: 3 trek background musik lofi synthwave 90s yang tenang dan fokus, 15+ efek suara SFX (kupas kabel, klik RJ-45, dorong pin, jepit crimper, beep tester 1-8, ketikan keyboard mekanik, buzzer error, dan jingle sukses).")
+BUL("Tipografi: Font pixel monospaced m5x7 untuk antarmuka terminal dan teks sistem, didukung font sans pixel untuk teks judul resmi.")
+
+# ================= 5. GRAPHICS AND AUDIO =================
+H2("5. Graphics and audio")
+H3("5.1. Visual system")
+BODY("Mengusung seni piksel (pixel art) 16-bit beresolusi native 1280x720 piksel. Seluruh rendering diproses melalui engine 2D Godot 4.7.2 dengan tekstur filter Nearest untuk menjaga ketajaman garis piksel tanpa distorsi blur. Palet warna dikontrol secara ketat pada nuansa Dark Slate Navy (#1A1E29), Panel Grey (#2A324B), Cyber Blue (#00E5FF), dan Amber Orange (#FFB300) yang memberikan atmosfer rekayasa perangkat keras yang profesional.")
+
+H4("5.1.1. Player camera")
+BODY("Dual-Perspective Camera System: Pada overworld lab, kamera bertipe 2D Orthographic Smooth-Follow yang mengikuti pergerakan teknisi dengan batas margin viewport (camera limits). Saat pemain berinteraksi dengan meja kerja, kamera melakukan transisi zoom-in dramatis menuju Workbench Canvas interaktif resolusi tinggi dengan latar belakang kayu meja kerja dan lampu teknisi.")
+
+H4("5.1.2. Landscape")
+BODY("Desain ruangan lantai lab dan ruang server dirancang berbasis autotile 2D: lantai vinyl antistatis pada Lab CBT, karpet komersial bersekat partisi pada Gedung Startup, dan ubin raised floor berlubang pendingin (perforated floor tiles) pada NOC Data Center lengkap dengan kabinet server rack bertinggi 42U.")
+
+H3("5.2. Interface")
+BODY("Antarmuka pengguna (UI) dirancang dengan prinsip ergonomis dan keterbacaan tinggi. Jendela terminal virtual meniru emulator command prompt lawas dengan kursor berkedip dan respons teks instan. Indikator continuity tester menampilkan 8 pasang lampu LED berlabel pin 1 sampai 8 yang menyala hijau sinkron saat kabel valid dan merah menyala saat sirkuit putus atau terbalik.")
+
+H3("5.3. Audio system")
+BODY("Arsitektur audio Godot 4.7.2 dibagi ke dalam 4 audio bus terpisah: Master, BGM (Musik Latar), SFX (Efek Suara Fisik), dan Interface/Terminal. Audio diputar menggunakan node AudioStreamPlayer2D untuk sumber suara lingkungan spasial (seperti dengungan kompresor server) dan AudioStreamPlayer standar untuk efek antarmuka.")
+
+H4("5.3.1. Game music")
+BODY("Musik latar bernuansa Chiptune / Lofi Synthwave tempo sedang (85-100 BPM) yang memicu fokus belajar dan kenyamanan berpikir saat merakit urutan kabel rumit. Musik bertransisi menjadi lebih intens dengan ritme bassline tegas saat sisa batas waktu penyelesaian insiden mendekati 30 detik.")
+
+H4("5.3.2. Audio look & feel")
+BODY("Setiap aksi fisik memiliki umpan balik audio yang khas: suara pergeseran kabel karet saat ditarik, suara 'krek' renyah saat isolasi PVC terkelupas, denting tajam saat pin tembaga menyentuh slot konektor, hantaman 'klik' mantap tang crimping, dan deretan 8 nada beep harmonis berurutan saat kabel dinyatakan lulus uji kelayakan.")
+
+# ================= 6. STORY AND NARRATIVE =================
+H2("6. Story and narrative")
+H3("6.1. Backstory")
+BODY("SMK Negeri 1 Malang dan unit inkubator teknologi kampus sedang menggelar pekan Asesmen Nasional Berbasis Komputer (ANBK/CBT) dan peluncuran produk server lokal secara serentak. Tepat satu jam sebelum jadwal operasional, terjadi gangguan massal akibat pemindahan tata ruang yang menyebabkan kabel-kabel transmisi fisik UTP putus terjepit pintu, kabel crossover switch antar-lantai tertukar, dan induksi kabel daya AC melumpuhkan lalu lintas paket data. Rayhan dan tim teknisi magang dipanggil darurat oleh Kepala Lab untuk memulihkan seluruh simpul jaringan.")
+
+H3("6.2. Main plot")
+BODY("Pemain memulai tugas pertama di Lab CBT Sekolah (Level 1) untuk merakit kabel straight-through bagi 10 komputer peserta ujian yang kehilangan koneksi ke server ujian lokal. Setelah sukses, panggilan darurat kedua datang dari Gedung Perkantoran Startup (Level 2) yang mengalami putus tautan antar-lantai akibat kesalahan pengkabelan crossover dan interferensi kabel AC. Puncak krisis terjadi di Ruang Server NOC Data Center Kampus (Level 3), di mana loopback kabel tanpa sengaja memicu broadcast storm yang mengancam server utama dan menuntut penggunaan kabel shielded STP berpresisi tinggi.")
+
+H4("6.2.1. Plot progression")
+BODY("Perjalanan naratif dipandu melalui tiket insiden digital pada layar terminal dan panggilan radio komunikasi dari Pak Harits (Kepala Lab). Penyelesaian setiap skenario membuka sertifikat kompetensi jaringan kejuruan dan membuka babak tantangan berikutnya hingga seluruh infrastruktur kota kampus pulih berstatus 'ALL SYSTEMS NOMINAL'.")
+
+H3("6.3. Cutscenes")
+BODY("Penyampaian cutscene dibuat efisien dan tidak mengganggu alur gameplay: tampilan animasi retro teletype terminal teks saat pengarahan tiket baru, serta transisi kamera bergerak menyorot rak server saat lampu-lampu LED port switch serentak menyala hijau tanda koneksi jaringan berhasil dipulihkan.")
+
+# ================= 7. CHARACTERS =================
+H2("7. Characters")
+H3("7.1. Main characters")
+BODY("Tiga personel teknisi tim internal Kelompok 3 yang memiliki spesialisasi tugas dan keahlian teknis:")
+
+tbl7 = doc.add_table(rows=1, cols=5)
+grid_borders(tbl7)
+hd = tbl7.rows[0].cells
+for j, h in enumerate(["Karakter / Teknisi", "Latar Belakang", "Kepribadian", "Tampilan Visual", "Kemampuan / Spesifikasi Teknis"]):
+    r = hd[j].paragraphs[0].add_run(h)
+    r.bold = True
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(10)
+
+data7 = [
+    ("RAYHAN - Lead Network Engineer (Speed 160 px/s, Stamina 100)",
+     "Mahasiswa tingkat akhir jurusan teknik informatika dengan sertifikasi jaringan internasional; bertindak sebagai pengambil keputusan arsitektur sistem.",
+     "Fokus, analitis, tenang di bawah tekanan batas waktu, dan teliti dalam membaca output terminal.",
+     "Kemeja teknisi biru dongker, celana kargo abu-abu, mengenakan gelang statis ESD dan membawa tester saku.",
+     "CLI Master & Precision Crimper: Mengetik perintah diagnostik 30% lebih cepat; akurasi penekanan tang crimp memiliki toleransi zona hijau lebih lebar."),
+    ("LUIGY - Hardware & Cabling Specialist (Speed 140 px/s, Stamina 120)",
+     "Teknisi perangkat keras berpengalaman dalam perakitan kabel backbone dan manajemen kabel rak berdensitas tinggi.",
+     "Praktis, tekun, mengutamakan kerapian jalur kabel ducting, dan benci kabel tertekuk.",
+     "Rompi kerja teknisi abu-abu dengan sabuk perkakas lengkap (tang crimp, stripper, gunting kabel, roll velcro).",
+     "Rapid Stripper & Cable Shielding: Mengupas jaket kabel instan dengan panjang 12mm sempurna tanpa merusak pilinan tembaga; mengurangi noise induksi 20%."),
+    ("FAIZUN - Signal Analyst & Field Inspector (Speed 180 px/s, Stamina 90)",
+     "Spesialis pengujian kualitas transmisi frekuensi tinggi dan diagnostik kelayakan fisik kabel jaringan.",
+     "Cekatan, energik, memiliki pendengaran tajam terhadap tone generator kabel dan ritme audio tester.",
+     "Jaket kasual hijau zamrud dengan headphone monitoring audio dan multimeter digital di saku.",
+     "Continuity Sense & Pathfinding: Deteksi instan pin kabel yang mengalami open circuit atau short; kecepatan jalan di area lab 15% lebih lincah."),
+]
+
+for row in data7:
+    cells = tbl7.add_row().cells
+    for j, v in enumerate(row):
+        r = cells[j].paragraphs[0].add_run(v)
+        r.font.name = "Times New Roman"
+        r.font.size = Pt(10)
+
+BODY("Hubungan Antarkarakter: Ketiganya bekerja sama secara komplementer dalam satu regu kerja terpadu. Rayhan memverifikasi parameter logis topologi, Luigy menjamin kualitas fisik transmisi tembaga, dan Faizun mengaudit kelayakan sinyal frekuensi dan sertifikasi hasil.")
+
+H3("7.2. Supporting characters")
+BODY("Pak Harits (Kepala Laboratorium & Dosen Pengawas): Bertindak sebagai penguji teknis yang memberikan instruksi tiket pekerjaan, mengawasi kepatuhan prosedur keselamatan kerja (K3LH), serta mengesahkan evaluasi lembar kerja praktikum mahasiswa. Sysadmin Sekolah & Karyawan Kantor: Karakter pendukung non-pemain (NPC) yang memberikan petunjuk lokasi titik terminasi kabel yang bermasalah.")
+
+H3("7.3. Enemies")
+BODY("Dalam konteks gim edukasi rekayasa perangkat lunak dan jaringan komputer, 'Enemies' diterjemahkan sebagai Rintangan Fisik dan Ancaman Kegagalan Transmisi Jaringan (Network Hazards & Obstacles):")
+for e in [
+    "Near-End Crosstalk (NEXT) & FEXT: Terjadi jika pilinan kabel tembaga dibuka melebihi batas toleransi 13 mm, menyebabkan sinyal antarpin bocor dan menimbulkan packet drop.",
+    "Open Circuit & Reversed Pairs: Sirkuit putus akibat salah satu pin tembaga tidak tertekan pisau RJ-45, atau urutan warna terbalik antara pin 1-2 dengan 3-6.",
+    "Induksi Elektromagnetik (EMI/RFI): Medan magnet dari kabel daya listrik tegangan tinggi PLN yang melintang sejajar kabel UTP tanpa pelindung foil STP.",
+    "Kabel Tertekuk & Terjepit (Kinked Cable): Redaman fisik (attenuation) yang melonjak drastis akibat kabel UTP terlipat melebihi batas radius tekuk (bend radius).",
+    "Loopback Broadcast Storm: Kesalahan fatal teknisi mencolokkan kabel patch ke dua port dalam vlan yang sama tanpa protokol STP, melumpuhkan switch seketika.",
+    "Batas Waktu Downtime (Service Level Agreement): Timer mundur operasional ujian sekolah yang memicu kegagalan misi jika mencapai nol sebelum konektivitas pulih.",
+]:
+    BUL(e)
+
+# ================= 8. GAME WORLD =================
+H2("8. Game world")
+H3("8.1. Look & Feel of the world")
+BODY("Dunia game memancarkan atmosfer laboratorium rekayasa komputer yang autentik dan hidup: dengungan kipas rak server pendingin, kilauan lampu indikator LED hijau-oranye berkedip acak pada switch hub, tumpukan kabel patch cord warna-warni di sudut meja kerja, serta poster skema standar T568A/B tertempel di dinding lab.")
+
+H3("8.2. Locations")
+for loc, desc in [
+    ("LABORATORIUM CBT SMK (Level 1)", "Ruang laboratorium komputer berpendingin udara dengan 30 unit PC client berjejer rapi, meja kerja teknisi di bagian belakang, dan satu rak kabinet switch hub utama di samping papan tulis."),
+    ("GEDUNG PERKANTORAN STARTUP DUA LANTAI (Level 2)", "Area kantor modern dengan meja partisi kubikal, lorong kabel bawah lantai (underfloor trunking), dan saluran kabel vertikal yang melewati shaft pipa dekat instalasi listrik AC."),
+    ("RUANG NOC DATA CENTER KAMPUS (Level 3)", "Fasilitas infrastruktur kritis bersuhu 18 derajat Celcius dengan ubin berlubang raised floor, deretan rak server 42U berdensitas tinggi, patch panel berpelindung STP, dan pencahayaan aksen biru neon."),
+]:
+    BUL(loc + " - Karakteristik: " + desc)
+
+H3("8.3. Levels")
+H4("8.3.1. Tutorial levels")
+BODY("Tutorial Terpadu Meja Kerja (Workbench Familiarization): Sebelum memulai tiket, pemain disajikan pengantar interaktif pengupasan kabel panduan visual, tata letak 8 warna kabel T568B, demonstrasi penekanan tang crimp, dan simulasi pengetikan perintah 'ping 127.0.0.1' (loopback localhost) untuk memastikan pemahaman mekanisme dasar.")
+
+H4("8.3.2. Main levels")
+BODY("Terdiri atas tiga level skenario utama berbasis pencapaian kurikulum: Level 1 menangani kabel straight-through pada lab CBT; Level 2 menangani kabel crossover antarswitch dengan rintangan interferensi kabel daya; dan Level 3 menangani pengkabelan berpelindung STP pada patch panel data center dengan pencegahan loopback broadcast storm.")
+
+H4("8.3.3. Optional levels")
+BODY("Mode Tantangan Teknisi (Time Attack Crimping Challenge) dan Mode Bebas (Sandbox Network Lab) disiapkan untuk latihan perakitan kabel berkecepatan tinggi serta pengujian topologi jaringan kustom tanpa batas waktu bagi peserta praktikum.")
+
+# ================= FOOTER / ATTRIBUTION =================
+P("", )
+note = P("Engine & tools: Godot Engine 4.7.2 (GDScript, GL Compatibility). Godot logo by Andrea Calabro, licensed CC BY 4.0. Seluruh rancangan game, aset seni visual pixel art, dan tata suara diproduksi oleh Kelompok 3 untuk pemenuhan kurikulum resmi Workshop Pengembangan Perangkat Lunak dan Gim (PPLG) Universitas Negeri Malang 2026.", align=WD_ALIGN_PARAGRAPH.CENTER)
+for r in note.runs:
+    r.font.size = Pt(9)
+    r.italic = True
+
+# Global emdash & quote normalizer
+def strip_dashes(container_paras):
+    for para in container_paras:
+        for run in para.runs:
+            if "\u2014" in run.text or "\u2013" in run.text:
+                run.text = run.text.replace("\u2014", "-").replace("\u2013", "-")
+
+strip_dashes(doc.paragraphs)
+for tbl in doc.tables:
+    for row in tbl.rows:
+        for cell in row.cells:
+            strip_dashes(cell.paragraphs)
+
+doc.save(OUT_DOCX)
+print("SAVED DOCX:", OUT_DOCX)
+
+# ================= EXPORT KE PDF VIA WORD COM =================
+try:
+    import win32com.client
+    word = win32com.client.DispatchEx("Word.Application")
+    word.Visible = False
+    in_path = os.path.abspath(OUT_DOCX)
+    out_path = os.path.abspath(OUT_PDF)
+    print("Opening in Word:", in_path)
+    wb = word.Documents.Open(in_path)
+    print("Exporting PDF:", out_path)
+    # 17 = wdFormatPDF
+    wb.SaveAs(out_path, FileFormat=17)
+    wb.Close()
+    word.Quit()
+    print("PDF EXPORT SUCCESS:", out_path)
+except Exception as e:
+    print("Word COM Export failed:", e)

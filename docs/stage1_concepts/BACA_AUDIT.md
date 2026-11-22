@@ -32,8 +32,7 @@ Perubahan per tahap:
 - Tahap 2: arena potong 76 -> 320 px; ujung 8 kawat nyata + penggaris 0-12 mm (tanda merah di 12 mm), garis potong
   vertikal, tang flush cutter 150x74 yang diseret (clamp 8..360). Nama node & handler lama dipertahankan
   (`cut_track`, `cut_line`, `cutter_tool_rect`, `lbl_cut_track`).
-- Tahap 3: arena zoom baru 236 px di panel kanan: 8 kawat masuk, konektor RJ-45 berpin emas, tang crimper;
-  `crimp_tool_rect` 100 -> 150 px dan memakai sprite stage1; `crimp_lever_box` 94 -> 150 px.
+- Tahap 3 (Revamp Simulasi Praktikum TKJ & Squeeze Bay): Arena kerja 360 px terpadu dengan skala tombol & UI besar (font 13-17px, tombol 44-52px): (1) Ukur & potong kawat terbuka 12-14 mm dengan penggaris milimeter dan indikator pisau potong kuning bergerak dinamis (▼ PISAU: %.1f mm ▼), (2) Verifikasi urutan pinout T568A/B dengan kartu visual 8 pin bar besar & tombol rapikan, (3) Penyisipan kawat ke RJ-45 transparan 0-100% mentok tembaga ke pin emas & jaket masuk strain relief, (4) Ruang pengepresan vertikal (Crimping Press Chamber): rahang penekan atas yang diseret/digencet dari atas ke bawah ("ngegencet"), gigi penekan kuning emas, dan 8 pin kontak kuningan yang menusuk kawat tembaga secara visual, didukung zona tekanan ratchet (<85% tuas membal, 85-100% ratchet lock sukses, >105% klip retak). Menyimpan objek hasil per ujung {wire_length_mm, length_ok, pinout_ok, insert_ok, jacket_locked, ratchet_locked, clip_cracked, crimp_quality} yang diteruskan secara kausal ke Tahap 4 LAN Tester. Bebas dari overflow pada resolusi 1920x1080.
 - Tahap 4: meja uji baru 150 px (kabel patch + switch) di atas dua unit tester; sprite master/remote 64 -> 120 px.
 - Tahap 5: station panel 185 -> 300 px, sprite laptop 96 -> 132 px, ditambah meja rangkaian 200 px (kabel patch +
   switch + penanda tangan).

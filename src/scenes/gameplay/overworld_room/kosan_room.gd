@@ -178,7 +178,6 @@ func _sleep_and_next_day() -> void:
 	tw.tween_property(fade_rect, "modulate:a", 1.0, 0.5)
 	tw.tween_callback(func():
 		GameState.start_new_day()
-		GameState.set_meta("night_mode", false)
 		set_time_of_day("day", false)
 		if is_instance_valid(AudioManager):
 			AudioManager.play_sfx("alarm")
@@ -436,6 +435,16 @@ func _on_door_interacted(_p) -> void:
 	player.can_move = false
 	_focus_in_cam()
 	
+	if GameState.completed_quests_today > 0:
+		dialogue_box.start_dialogue([
+			{
+				"speaker": "Rian (Lelah Setelah Dinas)",
+				"portrait": "res://assets/sprites/portraits/portrait_player_uniform.png",
+				"text": "Dinas hari ini sudah selesai (+1 Tiket didapatkan)! Tubuh terasa lelah setelah seharian bekerja. Ayo istirahat dan tidur di kasur kosan untuk memulai hari kerja baru besok pagi."
+			}
+		])
+		return
+
 	if not GameState.is_showered:
 		dialogue_box.start_dialogue([
 			{

@@ -1,0 +1,638 @@
+[gd_scene load_steps=12 format=3 uid="uid://c8credvictory01"]
+
+[ext_resource type="Script" path="res://src/scenes/end_game/credits_victory_scene.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/ShareTechMono-Regular.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/credits/photo_tech_rayhan.png" id="3_photo_rayhan"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/credits/photo_tech_luigy.png" id="4_photo_luigy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/credits/photo_tech_faizun.png" id="5_photo_faizun"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/credits/stamp_verified.png" id="6_stamp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/portrait_player_uniform.png" id="7_port_player"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/portrait_supervisor.png" id="8_port_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/portraits/portrait_shopkeeper.png" id="9_port_shop"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.06, 0.08, 0.12, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.24, 0.38, 0.54, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_photo"]
+bg_color = Color(0.03, 0.04, 0.06, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.70, 0.95, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="CreditsVictoryScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="BgColor" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.09, 1)
+
+[node name="VBoxMain" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 16.0
+offset_right = -30.0
+offset_bottom = -88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderPanel" type="Panel" parent="VBoxMain"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+
+[node name="VBoxHeader" type="VBoxContainer" parent="VBoxMain/HeaderPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Badge" type="Label" parent="VBoxMain/HeaderPanel/VBoxHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "[ SERTIFIKASI TUNTAS : SELURUH 5 TAHAP PRAKTIKUM TELAH LULUS 100% ]"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="VBoxMain/HeaderPanel/VBoxHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "PATCH & PING : SIMULASI TELEKOMUNIKASI & JARINGAN KOMPUTER"
+horizontal_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxMain"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="VBoxMain/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 24
+
+[node name="SpacerTop" type="Control" parent="VBoxMain/ScrollContainer/Content"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="VictoryBanner" type="Label" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 18
+text = "SELAMAT! ANDA RESMI LULUS SEBAGAI LEAD NETWORK ENGINEER
+Seluruh backbone jaringan kabel UTP dan switch NOC berhasil diuji dengan sempurna."
+horizontal_alignment = 1
+
+[node name="CardRayhan" type="PanelContainer" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="VBoxMain/ScrollContainer/Content/CardRayhan"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="HBox" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="PhotoCol" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox"]
+custom_minimum_size = Vector2(132, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PhotoBox" type="Panel" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/PhotoCol"]
+custom_minimum_size = Vector2(128, 154)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_photo")
+
+[node name="Photo" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/PhotoCol/PhotoBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_photo_rayhan")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stamp" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/PhotoCol/PhotoBox"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 106.0
+offset_right = 126.0
+offset_bottom = 148.0
+texture = ExtResource("6_stamp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RegLabel" type="Label" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/PhotoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "NO. REG: PP-2405336"
+horizontal_alignment = 1
+
+[node name="InfoCol" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="Role" type="Label" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "[ LEAD SYSTEMS ARCHITECT & CORE SIMULATION ENGINE ]"
+
+[node name="Name" type="Label" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "Muhammad Rayhan Najib"
+
+[node name="Callsign" type="Label" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "CALLSIGN: TECH-01 // FilesXins (NIM. 2405336)"
+
+[node name="HSep" type="HSeparator" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/InfoCol"]
+layout_mode = 2
+
+[node name="Spec" type="Label" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "SPESIALISASI: Godot 4.7 Engine • Arsitektur Kabel T568A/B • Telemetri ICMP Ping"
+
+[node name="Desc" type="Label" parent="VBoxMain/ScrollContainer/Content/CardRayhan/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Merancang arsitektur simulasi meja kerja crimping, automated regression suite,
+sequencer 2-pass tester LAN 8P8C, terminal ICMP diagnosa, dan interkoneksi dual laptop."
+
+[node name="CardLuigy" type="PanelContainer" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="VBoxMain/ScrollContainer/Content/CardLuigy"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="HBox" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="PhotoCol" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox"]
+custom_minimum_size = Vector2(132, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PhotoBox" type="Panel" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/PhotoCol"]
+custom_minimum_size = Vector2(128, 154)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_photo")
+
+[node name="Photo" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/PhotoCol/PhotoBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_photo_luigy")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stamp" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/PhotoCol/PhotoBox"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 106.0
+offset_right = 126.0
+offset_bottom = 148.0
+texture = ExtResource("6_stamp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RegLabel" type="Label" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/PhotoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "NO. REG: PP-2405337"
+horizontal_alignment = 1
+
+[node name="InfoCol" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="Role" type="Label" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "[ AUDIO SPECIALIST & LEVEL CO-ARCHITECT ]"
+
+[node name="Name" type="Label" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "Luigy Antonio"
+
+[node name="Callsign" type="Label" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "CALLSIGN: TECH-02 // NIM. 2405337"
+
+[node name="HSep" type="HSeparator" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/InfoCol"]
+layout_mode = 2
+
+[node name="Spec" type="Label" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "SPESIALISASI: FMOD/Interactive Audio • Sound Synthesis • Level Structuring"
+
+[node name="Desc" type="Label" parent="VBoxMain/ScrollContainer/Content/CardLuigy/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Desain audio taktil sakelar mekanikal industri, feedback klik tuas crimping,
+ambience loop ruang operasi NOC, serta perancangan alur interaksi level RPG."
+
+[node name="CardFaizun" type="PanelContainer" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="VBoxMain/ScrollContainer/Content/CardFaizun"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="HBox" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="PhotoCol" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox"]
+custom_minimum_size = Vector2(132, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PhotoBox" type="Panel" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/PhotoCol"]
+custom_minimum_size = Vector2(128, 154)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_photo")
+
+[node name="Photo" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/PhotoCol/PhotoBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("5_photo_faizun")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stamp" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/PhotoCol/PhotoBox"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 106.0
+offset_right = 126.0
+offset_bottom = 148.0
+texture = ExtResource("6_stamp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RegLabel" type="Label" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/PhotoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "NO. REG: PP-2405338"
+horizontal_alignment = 1
+
+[node name="InfoCol" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="Role" type="Label" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "[ 2D PIXEL ASSET SPECIALIST & HARDWARE MODELING ]"
+
+[node name="Name" type="Label" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+text = "Ahmad Faizun"
+
+[node name="Callsign" type="Label" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "CALLSIGN: TECH-03 // NIM. 2405338"
+
+[node name="HSep" type="HSeparator" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/InfoCol"]
+layout_mode = 2
+
+[node name="Spec" type="Label" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "SPESIALISASI: Pixel Art • Hardware Rigging • Schematic Illustration"
+
+[node name="Desc" type="Label" parent="VBoxMain/ScrollContainer/Content/CardFaizun/Margin/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Pemodelan sprite tang crimper, konektor RJ-45 makro, sasis tester analog,
+skematik pegboard workshop, dan antarmuka retro industrial palet slate."
+
+[node name="CardCast" type="PanelContainer" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="VBoxMain/ScrollContainer/Content/CardCast"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CastTitle" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "[ TIM OPERASIONAL DIVISI NOC : DRAMATIS PERSONAE ]"
+horizontal_alignment = 1
+
+[node name="HBoxCast" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="RianBox" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Port" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/RianBox"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("7_port_player")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="V" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/RianBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="N" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/RianBox/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "Rian"
+
+[node name="R" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/RianBox/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Junior Technician"
+
+[node name="BudiBox" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Port" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/BudiBox"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("8_port_boss")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="V" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/BudiBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="N" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/BudiBox/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "Pak Budi"
+
+[node name="R" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/BudiBox/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Lead Network Eng."
+
+[node name="MayaBox" type="HBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Port" type="TextureRect" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/MayaBox"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+texture = ExtResource("9_port_shop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="V" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/MayaBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="N" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/MayaBox/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "Mba Maya"
+
+[node name="R" type="Label" parent="VBoxMain/ScrollContainer/Content/CardCast/Margin/VBox/HBoxCast/MayaBox/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.5, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Logistics Specialist"
+
+[node name="Sec4" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Role" type="Label" parent="VBoxMain/ScrollContainer/Content/Sec4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "[ PEMBIMBING KURIKULUM & PENGUJI KOMPETENSI ]"
+horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="VBoxMain/ScrollContainer/Content/Sec4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 18
+text = "Guru Produktif TJKT / TKJ SMK & Dosen Pembimbing"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="VBoxMain/ScrollContainer/Content/Sec4"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Penyelarasan Silabus Kurikulum Merdeka Kejuruan, Validasi Standar Industri TIA/EIA,
+dan Pengawasan Metodologi Troubleshooting ICMP Packet Loss."
+horizontal_alignment = 1
+
+[node name="Sec5" type="VBoxContainer" parent="VBoxMain/ScrollContainer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Role" type="Label" parent="VBoxMain/ScrollContainer/Content/Sec5"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "[ SPECIAL THANKS & ENGINE CREDITS ]"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="VBoxMain/ScrollContainer/Content/Sec5"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Godot Engine 4.7 & Komunitas Game Dev Open-Source
+Google DeepMind Team (Antigravity Environment)
+Seluruh Pelajar & Teknisi Jaringan Komputer Indonesia"
+horizontal_alignment = 1
+
+[node name="SpacerBtm" type="Control" parent="VBoxMain/ScrollContainer/Content"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="BtmBar" type="HBoxContainer" parent="VBoxMain"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BtnSpeed" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(185, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[>>] PERCEPAT (SPASI)"
+
+[node name="BtnPause" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(155, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[||] JEDA / LANJUT"
+
+[node name="BtnResetScroll" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(175, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[REV] ULANG DARI ATAS"
+
+[node name="BtnMainMenu" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[ESC] MENU UTAMA"
+
+[node name="BtnReplay" type="Button" parent="VBoxMain/BtmBar"]
+custom_minimum_size = Vector2(230, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "[RESTART] MAIN LAGI DARI HARI 1"

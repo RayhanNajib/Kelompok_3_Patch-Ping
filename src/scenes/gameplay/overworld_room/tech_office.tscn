@@ -462,40 +462,6 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("12_hud")
 
-[node name="Header" type="PanelContainer" parent="UI/RPGHUD"]
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 790.0
-offset_bottom = 44.0
-
-[node name="HBox" type="HBoxContainer" parent="UI/RPGHUD/Header"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="DayLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-text = "[HARI: 1]"
-
-[node name="CashLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 1, 0.6, 1)
-text = "[TIKET: 1]"
-
-[node name="OutfitLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
-layout_mode = 2
-text = "[PAKAIAN: Seragam Teknisi]"
-
-[node name="ShowerLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
-layout_mode = 2
-text = "[LOKASI: Kantor NOC]"
-
-[node name="QuestLabel" type="Label" parent="UI/RPGHUD/Header/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
-text = "[MISI: Belum ada]"
-
 [node name="QuestModal" type="Control" parent="UI"]
 visible = false
 z_index = 60
@@ -633,10 +599,10 @@ horizontal_alignment = 2
 
 [node name="Scroll" type="ScrollContainer" parent="UI/ShopModal/Panel"]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 64.0
-offset_right = 848.0
-offset_bottom = 490.0
+offset_left = 28.0
+offset_top = 68.0
+offset_right = 510.0
+offset_bottom = 525.0
 
 [node name="ItemContainer" type="VBoxContainer" parent="UI/ShopModal/Panel/Scroll"]
 layout_mode = 2
@@ -650,10 +616,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -100.0
-offset_top = -54.0
-offset_right = 100.0
-offset_bottom = -16.0
+offset_left = -140.0
+offset_top = -62.0
+offset_right = 140.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "TUTUP TOKO"
@@ -687,8 +653,8 @@ theme_override_styles/panel = ExtResource("style_dialogue_panel")
 [node name="SpeakerBadge" type="PanelContainer" parent="UI/DialogueBox/Panel"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = -38.0
-offset_right = 320.0
+offset_top = -36.0
+offset_right = 360.0
 offset_bottom = -2.0
 theme_override_styles/panel = ExtResource("style_speaker_badge")
 
@@ -696,7 +662,7 @@ theme_override_styles/panel = ExtResource("style_speaker_badge")
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
 theme_override_fonts/font = ExtResource("font_header")
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Nama Pembicara"
 horizontal_alignment = 1
 vertical_alignment = 1

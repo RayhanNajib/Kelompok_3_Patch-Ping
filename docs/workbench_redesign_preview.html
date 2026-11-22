@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redesign HUD Workbench — Patch &amp; Ping (Preview Audit)</title>
+<style>
+  :root{
+    --bg:#0B0E14; --panel:#11151E; --panel2:#161B26; --line:#242B3A;
+    --txt:#DDE4F0; --muted:#8A94A8; --amber:#FFBF2E; --blue:#22B4FF;
+    --green:#4CD964; --red:#FF5D5D; --purple:#8B5CF6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{background:var(--bg); color:var(--txt); font:14px/1.5 "Segoe UI",system-ui,sans-serif; padding:22px; }
+  .page{max-width:1240px; margin:0 auto; display:flex; flex-direction:column; gap:22px}
+  h1{font-size:20px; letter-spacing:.5px}
+  h1 span{color:var(--amber)}
+  .sub{color:var(--muted); font-size:12.5px}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted)}
+  .legend b{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px}
+  .card h2{font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:var(--amber); margin-bottom:10px}
+  .tag{display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.6px; padding:2px 8px; border-radius:99px; margin-left:8px; vertical-align:1px}
+  .tag.fix{background:rgba(76,217,100,.14); color:var(--green); border:1px solid rgba(76,217,100,.35)}
+  .tag.new{background:rgba(255,191,46,.12); color:var(--amber); border:1px solid rgba(255,191,46,.35)}
+
+  /* ===== wireframe ===== */
+  .wf{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#0D1119; width:100%; aspect-ratio:16/9; display:flex; flex-direction:column; font-size:11px}
+  .wf .topbar{display:flex; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid var(--line); background:var(--panel2)}
+  .chip{border:1px solid var(--line); background:#0F141D; color:var(--muted); border-radius:6px; padding:3px 9px; font-size:10.5px}
+  .chip.warn{border-color:rgba(255,191,46,.5); color:var(--amber)}
+  .wf .title{margin-left:auto; color:var(--muted); font-weight:600; letter-spacing:1.5px; font-size:10.5px}
+
+  .stepper{display:flex; gap:6px; padding:6px 10px; border-bottom:1px solid var(--line); background:rgba(22,27,38,.6)}
+  .step{flex:1; text-align:center; padding:4px 0; border-radius:6px; border:1px solid var(--line); color:var(--muted); font-size:10.5px; position:relative}
+  .step.done{color:var(--green); border-color:rgba(76,217,100,.4)}
+  .step.done::after{content:" ✓"; font-weight:700}
+  .step.active{color:#0B0E14; background:var(--amber); border-color:var(--amber); font-weight:700}
+  .step.lock{opacity:.55}
+  .step.lock::after{content:" 🔒"; font-size:9px}
+
+  .mid{flex:1; display:flex; gap:8px; padding:8px 10px; min-height:0}
+  .dock{width:170px; border:1px dashed var(--line); border-radius:8px; padding:8px; color:var(--muted); display:flex; flex-direction:column; gap:6px; font-size:10.5px}
+  .dock .dt{color:var(--blue); font-weight:700; letter-spacing:.8px; font-size:10px; text-transform:uppercase}
+  .task{display:flex; gap:6px; align-items:baseline}
+  .task i{font-style:normal}
+  .task.ok{color:var(--green)}
+  .arena{flex:1; border:1px dashed rgba(255,191,46,.45); border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--amber); background:
+    repeating-linear-gradient(45deg, rgba(255,191,46,.03) 0 12px, transparent 12px 24px)}
+  .arena .hint{color:var(--muted); font-size:10.5px; text-align:center; padding:0 12px}
+  .logline{font-family:Consolas,monospace; font-size:10px; color:var(--muted)}
+  .logline.g{color:var(--green)} .logline.r{color:var(--red)}
+
+  .actionbar{display:flex; align-items:center; gap:10px; padding:8px 10px; border-top:2px solid var(--amber); background:linear-gradient(180deg,#141926,#101521)}
+  .abtn{border:1px solid var(--line); background:#0F141D; color:var(--muted); border-radius:7px; padding:6px 12px; font-size:10.5px}
+  .status{color:var(--muted); font-size:10.5px; margin-left:4px}
+  .status b{color:var(--txt)}
+  .prog{flex:1; height:6px; border-radius:99px; background:#0A0D13; border:1px solid var(--line); overflow:hidden; margin:0 10px}
+  .prog i{display:block; height:100%; width:62%; background:linear-gradient(90deg,var(--blue),var(--amber))}
+  .cta{border:none; border-radius:8px; padding:8px 16px; font-weight:800; font-size:11.5px; letter-spacing:.4px; color:#0B0E14;
+    background:linear-gradient(180deg,#FFD35C,#FFBF2E); box-shadow:0 0 0 1px rgba(255,191,46,.65), 0 0 18px rgba(255,191,46,.35)}
+  .cta.locked{background:#2A3040; color:#69718A; box-shadow:none; border:1px solid var(--line)}
+  .cta .k{font-size:10px; font-weight:600; opacity:.75; display:block}
+
+  /* mini tahap row */
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
+  .mini{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#0D1119}
+  .mini .mh{padding:6px 10px; border-bottom:1px solid var(--line); font-size:11px; color:var(--amber); font-weight:700; background:var(--panel2)}
+  .mini .mb{padding:10px; display:flex; flex-direction:column; gap:8px; min-height:170px}
+  .row{display:flex; gap:6px}
+  .blk{flex:1; border:1px solid var(--line); border-radius:6px; background:#101521; padding:6px; font-size:10px; color:var(--muted); text-align:center}
+  .blk.b{border-color:rgba(34,180,255,.4)} .blk.a{border-color:rgba(255,191,46,.45)} .blk.p{border-color:rgba(139,92,246,.5)}
+  .mini .bar{border:1px solid rgba(255,191,46,.5); border-radius:6px; padding:5px; text-align:center; font-size:10px; color:var(--amber)}
+  .note{font-size:11px; color:var(--muted); border-left:3px solid var(--line); padding-left:10px; margin-top:8px}
+  .note b{color:var(--txt)}
+  .beforeafter{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .ba{border:1px solid var(--line); border-radius:10px; padding:12px; background:#0D1119}
+  .ba h3{font-size:11.5px; letter-spacing:.8px; text-transform:uppercase; margin-bottom:8px}
+  .ba.bad h3{color:var(--red)} .ba.good h3{color:var(--green)}
+  .ba ul{list-style:none; display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--muted)}
+  .ba ul li::before{content:"• "; color:var(--line)}
+  .ba.bad ul li::before{content:"✕ "; color:var(--red)}
+  .ba.good ul li::before{content:"✓ "; color:var(--green)}
+  footer{color:var(--muted); font-size:11.5px; text-align:center; padding-bottom:8px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div>
+    <h1>REDESIGN HUD <span>WORKBENCH</span> — Patch &amp; Ping <span class="tag new">UNTUK AUDIT</span></h1>
+    <p class="sub">Fix layout sudah TERPASANG di game (lihat screenshot asli di chat). Mockup ini = usulan chrome/HUD penuh, gaya game simulasi populer (PC Building Sim / Cooking Sim / Car Mechanic Sim).</p>
+    <div class="legend" style="margin-top:8px">
+      <span><b style="background:var(--green)"></b>sudah diperbaiki di build sekarang</span>
+      <span><b style="background:var(--amber)"></b>usulan restyle (belum diimplementasi)</span>
+      <span><b style="background:var(--muted)"></b>struktur lama dipertahankan</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1 · Sebelum vs Sesudah (akar masalah)</h2>
+    <div class="beforeafter">
+      <div class="ba bad">
+        <h3>✕ Sebelum</h3>
+        <ul>
+          <li>CTA "LANJUT" ikut tinggi konten → tahap 3 mengambang y≈717 (319px kosong di bawah), tahap 2 y≈977</li>
+          <li>Tahap 5: konten panel laptop 368px di bingkai 272px → bar ungu menjorok keluar +96px</li>
+          <li>Tahap 4: zoom ±111px menembus tepi layar; panel MASTER/REMOTE tumpah +86px</li>
+        </ul>
+      </div>
+      <div class="ba good">
+        <h3>✓ Sesudah (terpasang)</h3>
+        <ul>
+          <li>CTA di dasar panel SEMUA tahap: y=994–1008, seragam, tidak kepotong</li>
+          <li>Zoom di-clamp ke lebar panel — tidak menembus layar</li>
+          <li>Tahap 5 &amp; 4: konten muat di bingkai; audit program 12 state = 0 pelanggaran</li>
+          <li>Animasi: pulse CTA saat aktif (scale 1.03, TRS_SINE)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note"><b>Verifikasi:</b> probe headless Godot mendata rect SEMUA kontrol (12 state tahap) — 0 keluar viewport, 0 keluar bingkai induk, sebelum→sesudah diulang 3×.</div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Usulan layout — zona HUD tetap (contoh: Tahap 3 CRIMP) <span class="tag new">usulan</span></h2>
+    <div class="wf">
+      <div class="topbar">
+        <span class="chip">? SOP TEKNISI</span>
+        <span class="chip">↺ RESET MEJA</span>
+        <span class="chip warn">✕ KELUAR</span>
+        <span class="title">MEJA KERJA KABEL UTP — CAT5e</span>
+      </div>
+      <div class="stepper">
+        <span class="step">1 URUTKAN PINOUT</span>
+        <span class="step done">2 SISIP KAWAT</span>
+        <span class="step active">3 SISIP &amp; CRIMP</span>
+        <span class="step lock">4 UJI LAN TESTER</span>
+        <span class="step lock">5 DUAL LAPTOP</span>
+      </div>
+      <div class="mid">
+        <div class="dock">
+          <span class="dt">Sub-Langkah Tahap 3 (TKJ)</span>
+          <span class="task ok"><i>✓</i>1. Ukur &amp; Potong 12-14 mm</span>
+          <span class="task ok"><i>✓</i>2. Verifikasi Urutan T568B</span>
+          <span class="task active"><i>○</i>3. Sisip 100% Mentok RJ-45</span>
+          <span class="task"><i>○</i>4. Crimp Ratchet Lock (85-100%)</span>
+          <span class="dt" style="margin-top:4px">Alat</span>
+          <span class="blk" style="padding:4px">✂ Cutter / Penggaris mm</span>
+          <span class="blk" style="padding:4px">⏚ Tang Crimper 8P8C</span>
+        </div>
+        <div class="arena">
+          <b>ARENA</b>
+          <span class="hint">scene 3D/sprite asli DIPERTAHANKAN apa adanya.<br>HUD tidak pernah menutupi arena.</span>
+        </div>
+        <div class="dock" style="border-style:solid">
+          <span class="dt">Diagnostik</span>
+          <span class="logline">[10:02] Ujung A: 8 pin OK</span>
+          <span class="logline g">[10:03] Kontinuitas: LULUS</span>
+          <span class="logline">[10:03] Ujung B: menunggu</span>
+          <span class="logline" style="color:var(--muted)">klik untuk lipat ▾</span>
+        </div>
+      </div>
+      <div class="actionbar">
+        <span class="abtn">‹ SEBELUMNYA</span>
+        <span class="abtn">ULANG TAHAP</span>
+        <span class="status">Langkah <b>2/4</b> · posisi <b>PIN 5</b></span>
+        <div class="prog"><i></i></div>
+        <button class="cta">LANJUT: UJI LAN TESTER (STEP 4) ›<span class="k">Posisi TETAP bar bawah — semua tahap sama</span></button>
+      </div>
+    </div>
+    <div class="note">
+      <b>5 zona tetap:</b> ① Top bar aksi global · ② Stepper tahap (done ✓ / aktif amber / lock 🔒) ·
+      ③ Dock kiri = checklist tugas + alat · ④ Arena bersih · ⑤ <b>Action bar bawah</b>: sekunder kiri, status tengah, PRIMARY CTA amber glow kanan.
+      CTA TIDAK PERNAH ikut scroll konten — ini fix yang sudah terpasang.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Per tahap — apa yang berubah <span class="tag fix">sesuai fix terpasang</span> + <span class="tag new">usulan</span></h2>
+    <div class="row3">
+      <div class="mini">
+        <div class="mh">TAHAP 2 — Urutkan Pinout</div>
+        <div class="mb">
+          <div class="row"><span class="blk b">T568B ref</span><span class="blk">T568A ref</span></div>
+          <div class="row"><span class="blk a" style="flex:2">checklist pinggir panel (bukan tengah)</span></div>
+          <div class="row"><span class="blk" style="flex:2">status drop-zone kawat</span></div>
+          <div class="bar">CTA bar bawah · y=1002 ✓</div>
+        </div>
+        <div class="note" style="margin:8px"><b>Fix:</b> CTA dari y≈977 → 1002 seragam. <b>Usulan:</b> dok kiri checklist + alat.</div>
+      </div>
+      <div class="mini">
+        <div class="mh">TAHAP 4 — LAN Tester</div>
+        <div class="mb">
+          <div class="row"><span class="blk b">MASTER (TX)</span><span class="blk b">REMOTE (RX)</span></div>
+          <div class="row"><span class="blk">colok steker ↦ drag</span></div>
+          <div class="row"><span class="blk a" style="flex:2">RUN TEST · SPEED</span></div>
+          <div class="bar">CTA bar bawah · y=1001 ✓</div>
+        </div>
+        <div class="note" style="margin:8px"><b>Fix:</b> panel muat penuh (dulu tumpah +86px), zoom di-clamp. <b>Usulan:</b> log pindah ke dok kanan.</div>
+      </div>
+      <div class="mini">
+        <div class="mh">TAHAP 5 — Dual Laptop</div>
+        <div class="mb">
+          <div class="row"><span class="blk p">laptop A: cmd</span><span class="blk p">laptop B: cmd</span></div>
+          <div class="row"><span class="blk">kabel silang ↦ meja uji</span></div>
+          <div class="row"><span class="blk a" style="flex:2">subtab CMD · SMB · PING</span></div>
+          <div class="bar">PING bar bawah · y=1008 ✓</div>
+        </div>
+        <div class="note" style="margin:8px"><b>Fix:</b> konten laptop ter-clip di bingkai (dulu bleed +96px). <b>Usulan:</b> subtab = dock bawah.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Yang diminta di audit</h2>
+    <ul style="list-style:none; display:flex; flex-direction:column; gap:6px; font-size:12.5px; color:var(--muted)">
+      <li>① Apakah 5 zona HUD (top bar / stepper / dock kiri / arena / action bar) cocok jadi "bahasa tetap" semua tahap?</li>
+      <li>② Action bar bawah: setuju CTA primary selalu kanan + sekunder (ULANG TAHAP) kiri?</li>
+      <li>③ Dock kanan diagnostik: setuju log pindah dari tengah ke dock (collapsible)?</li>
+      <li>④ Restyle stepper (done ✓ hijau / aktif amber / lock 🔒) — pakai atau tetap gaya sekarang?</li>
+      <li>⑤ Lanjut implement restyle penuh di Godot, atau cukup sampai fix terpasang + poles ringan?</li>
+    </ul>
+  </div>
+
+  <footer>Preview audit — dibuat 2026-11-11 · sumber fix: scripts/WiringWorkbench.gd (spacer CTA, clamp zoom, bench 188) · verifikasi: audit_layout.gd 12 state flags=0</footer>
+</div>
+</body>
+</html>

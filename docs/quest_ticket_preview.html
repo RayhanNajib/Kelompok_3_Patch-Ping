@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  :root{ --bg:#0c1119; --card:#131b26; --acc:#f2a541; --ok:#5fd08a; --bad:#e2604f; --ink:#e9eef5; --dim:#93a1b3; --line:#2a3444; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink); font-family:'Segoe UI',system-ui,sans-serif; padding:28px; }
+  .board{ display:flex; flex-direction:column; gap:26px; max-width:1180px; }
+  .sec{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .sec h2{ font-size:16px; color:var(--acc); letter-spacing:.5px; margin-bottom:4px; }
+  .sec .sub{ font-size:12px; color:var(--dim); margin-bottom:16px; }
+  .row{ display:flex; gap:18px; flex-wrap:wrap; }
+  .verbatim{ font-family:Consolas,monospace; font-size:13px; color:var(--ink); }
+
+  /* top bar */
+  .topbar{ display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 20px; }
+  .ticket{ display:flex; align-items:center; gap:10px; background:#1a2330; border:1px solid #3a4a5c; border-radius:10px; padding:8px 14px; margin-left:auto; }
+  .tick_icon{ width:22px; height:22px; border-radius:50%; background:var(--acc); color:#1a1205; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 8px rgba(242,165,65,.5); }
+  .tick_val{ font-size:20px; font-weight:800; color:var(--acc); }
+
+  /* quest selector */
+  .quests{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .quest{ border:1px solid var(--line); border-radius:12px; padding:14px 12px; position:relative; min-height:110px; background:#0f1722; }
+  .quest .qnum{ font-size:18px; font-weight:800; }
+  .quest .qname{ font-size:12px; color:var(--dim); margin-top:2px; line-height:1.25; }
+  .quest .qreq{ font-size:11px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }
+  .quest.current{ border-color:var(--acc); background:#1a1e13; box-shadow:0 0 12px rgba(242,165,65,.18); }
+  .quest.current .qnum{ color:var(--acc); }
+  .quest.locked{ opacity:.55; background:#0c0f14; }
+  .quest.locked .qnum{ color:#556070; }
+  .lock{ position:absolute; top:10px; right:12px; font-size:16px; color:var(--bad); }
+  .ticket_pill{ display:inline-block; margin-top:6px; background:#1a2330; border:1px solid #3a4a5c; color:var(--acc); border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .done_pill{ display:inline-block; margin-top:6px; background:#12251a; border:1px solid #2a5c3a; color:var(--ok); border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700; }
+
+  /* inventory */
+  .inventory{ display:flex; flex-direction:column; gap:8px; width:96px; }
+  .slot{ width:74px; height:74px; border-radius:10px; border:2px solid var(--line); background:#0f1722; position:relative; display:flex; align-items:center; justify-content:center; }
+  .slot .key{ position:absolute; top:2px; left:5px; font-size:10px; color:#d8b35a; font-weight:700; }
+  .slot.active{ border-color:var(--acc); box-shadow:0 0 10px rgba(242,165,65,.35); }
+  .slot.owned .lab{ color:var(--ink); }
+  .slot.locked_tool{ opacity:.42; border-style:dashed; }
+  .slot.locked_tool .price{ position:absolute; bottom:2px; font-size:9px; color:var(--acc); font-weight:700; background:#1a1205; border-radius:4px; padding:0 4px; }
+  .slot .pricetag{ position:absolute; bottom:2px; font-size:9px; color:var(--acc); font-weight:700; }
+  .slot .lab{ position:absolute; top:2px; width:100%; text-align:center; font-size:8px; color:var(--dim); }
+  .slot .icot{ font-size:26px; filter:grayscale(.0); }
+  .slot.locked_tool .icot{ filter:grayscale(1) brightness(.55); }
+  .slot .owned_tick{ position:absolute; bottom:2px; right:3px; font-size:10px; color:var(--ok); }
+
+  .twocol{ display:flex; gap:22px; }
+  .note{ flex:1; background:#0f1722; border:1px solid var(--line); border-radius:10px; padding:16px; font-size:13px; line-height:1.5; }
+  .note b{ color:var(--acc); }
+  .npar{ margin-bottom:10px; }
+  .legend{ font-size:12px; color:var(--dim); margin-top:12px; }
+  .legend span{ margin-right:14px; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="topbar">
+    <span class="verbatim">PATCH &amp; PING — WORKBENCH</span>
+    <div class="ticket"><span class="tick_icon">T</span><span class="tick_val">1</span><span style="font-size:11px;color:var(--dim)">TICKET</span></div>
+  </div>
+
+  <div class="sec">
+    <h2>Quest / Tahap — PROGRESI TERKUNCI (ganti uang → ticket)</h2>
+    <div class="sub">1 quest selesai = 1 ticket. Tahap berikutnya terkunci sampai ticket ditukar untuk buka. Hanya Quest 1 aktif di awal.</div>
+    <div class="quests">
+      <div class="quest current">
+        <span class="qnum">1</span>
+        <div class="qname">KUPAS &amp; URAI</div>
+        <span class="done_pill">✓ SELESAI</span>
+      </div>
+      <div class="quest">
+        <span class="qnum">2</span>
+        <div class="qname">SUSUN &amp; POTONG</div>
+        <span class="ticket_pill">BUKA: 1 TICKET</span>
+      </div>
+      <div class="quest locked">
+        <span class="lock">🔒</span>
+        <span class="qnum">3</span>
+        <div class="qname">SISIP &amp; CRIMP</div>
+        <span class="ticket_pill">BUKA: 1 TICKET</span>
+      </div>
+      <div class="quest locked">
+        <span class="lock">🔒</span>
+        <span class="qnum">4</span>
+        <div class="qname">LAN TESTER</div>
+        <span class="ticket_pill">BUKA: 1 TICKET</span>
+      </div>
+      <div class="quest locked">
+        <span class="lock">🔒</span>
+        <span class="qnum">5</span>
+        <div class="qname">INTERKONEKSI DUAL LAPTOP</div>
+        <span class="ticket_pill">BUKA: 1 TICKET</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Inventory — ALAT BAWAAN vs ALAT BELI (pakai ticket)</h2>
+    <div class="sub">Slot di-lock / di-hide sampai kamu beli. Bawaan cuma 2 alat (sesuai permintaan). Harga tiap alat 1 ticket.</div>
+    <div class="twocol">
+      <div class="inventory">
+        <div class="slot locked_tool"><span class="key">1</span><span class="icot" style="filter:grayscale(1)">🔧</span><span class="lab">STRIPPER</span><span class="price">1 T</span></div>
+        <div class="slot owned"><span class="key">2</span><span class="icot">🌪</span><span class="lab">SISIR KAWAT</span><span class="owned_tick">✓</span></div>
+        <div class="slot locked_tool"><span class="key">3</span><span class="icot" style="filter:grayscale(1)">✂</span><span class="lab">PEMOTONG</span><span class="price">1 T</span></div>
+        <div class="slot active owned"><span class="key">4</span><span class="icot">🔧</span><span class="lab">CRIMPING</span><span class="owned_tick">✓</span></div>
+        <div class="slot locked_tool"><span class="key">5</span><span class="icot" style="filter:grayscale(1)">🔌</span><span class="lab">PLUG RJ45</span><span class="price">1 T</span></div>
+        <div class="slot locked_tool"><span class="key">6</span><span class="icot" style="filter:grayscale(1)">📟</span><span class="lab">LAN TESTER</span><span class="price">1 T</span></div>
+      </div>
+      <div class="note">
+        <div class="npar"><b>ALAT BAWAAN (gratis):</b> Tang Crimping (slot 4) + Sisir / Pelurus Kawat (slot 2).</div>
+        <div class="npar"><b>SISA SLOT DI-LOCK / DI-HIDE</b> — slot gelap ber-kunci + harga ticket. Beli terpisah, tiap 1 ticket.</div>
+        <div class="npar"><b>⚠ PERLU KEPUTUSAN:</b> Tang Pengupas (slot 1) adalah alat inti Quest 1 — kalau dikunci, Quest 1 mustahil dimulai. Opsi: (a) pengupas gratis stage-provided (muncul sendiri di Quest 1, bukan bagian shop), atau (b) tetap dikunci tapi kamu sudah pegang 1 ticket gratis di awal.</div>
+        <div class="legend">
+          <span>🔒 <b>1 T</b> = beli pakai ticket</span>
+          <span>✔ = bawaan gratis</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Mekanisme Inti</h2>
+    <div class="sub">Ringkasan alur baru yang akan diimplementasikan di <span class="verbatim">WiringWorkbench.gd</span>.</div>
+    <div class="note" style="flex:1">
+      <div class="npar">1. <b>Uang dibuang total.</b> Ekonomi diganti satu-satunya mata uang <b>TICKET</b> (🎫).</div>
+      <div class="npar">2. <b>Setiap quest selesai = +1 ticket.</b> Quest 1 (Tahap 1) selesai → kamu pegang 1 ticket.</div>
+      <div class="npar">3. <b>Buka Tahap 2 = tukar 1 ticket.</b> Tahap 3..5 tetap terkunci sampai tiket berikutnya terkumpul (1 per quest).</div>
+      <div class="npar">4. <b>Inventory bawaan cuma 2 alat.</b> Slot lain terkunci; beli tiap alat 1 ticket secara terpisah.</div>
+      <div class="npar">5. <b>Quotitas li-im:',slot active</b> di-maintain; klik/kunci/sembunyikan slot ditangani di <span class="verbatim">_build_step1_strip_and_untwist</span> &amp; <span class="verbatim">_select_inventory_slot</span>.</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

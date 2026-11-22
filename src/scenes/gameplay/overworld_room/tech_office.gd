@@ -9,6 +9,8 @@ extends Node2D
 @onready var camera: Camera2D = $Camera2D
 
 var cinematic_overlay: CanvasLayer
+var _last_purchased_tool_stage: int = 0
+var _last_purchased_tool_name: String = ""
 
 # Props
 @onready var prop_supervisor = $Props/Supervisor
@@ -21,6 +23,11 @@ var cinematic_overlay: CanvasLayer
 func _ready() -> void:
 	if is_instance_valid(AudioManager):
 		AudioManager.play_bgm("office")
+
+	# Tutorial boss hari 1 (sekali saja) - highlight objektif + alur alat/quest.
+	var tut = load("res://src/ui/tutorial_boss.gd")
+	if tut:
+		tut.show_once(self)
 		
 	# Setup Cinematic Overlay
 	cinematic_overlay = get_node_or_null("CinematicOverlay")
@@ -57,11 +64,12 @@ func _ready() -> void:
 		_focus_out_cam()
 	)
 	quest_modal.quest_accepted.connect(_on_quest_accepted)
-	shop_modal.closed.connect(func():
-		player.can_move = true
-		get_viewport().gui_release_focus()
-		_focus_out_cam()
-	)
+	if shop_modal.has_signal("tool_purchased"):
+		shop_modal.tool_purchased.connect(func(_tk: String, tname: String, tstage: int):
+			_last_purchased_tool_stage = tstage
+			_last_purchased_tool_name = tname
+		)
+	shop_modal.closed.connect(_on_shop_closed)
 	
 	fade_rect.modulate = Color(0, 0, 0, 1)
 	var tw = create_tween()
@@ -102,30 +110,161 @@ func _play_office_welcome() -> void:
 func _on_supervisor_interacted(_p) -> void:
 	player.can_move = false
 	_focus_in_cam()
+	var stage: int = GameState.unlocked_stage
+	var owned := GameState.owned_tools
+	dialogue_box.start_dialogue(_supervisor_lines(stage, owned))
+
+# Dialog Pak Budi berubah tiap tahap alur: beli alat -> ambil tiket -> kerjakan -> tidur.
+func _supervisor_lines(stage: int, owned: Dictionary) -> Array:
+	var portrait := "res://assets/sprites/portraits/portrait_supervisor.png"
+	var boss := "Pak Budi (Lead Network Engineer)"
+
 	if not GameState.active_quest.is_empty():
-		dialogue_box.start_dialogue([
+		var q = GameState.active_quest
+		var need := String(q.get("requires_tool", q.get("tool_required", "")))
+		var hint := ""
+		if need != "" and not GameState.is_tool_owned(need):
+			hint = "\n\nTapi tunggu - alat wajibnya (%s) belum kamu miliki. Beli dulu di Toko Mba Maya." % GameState.tool_label(need)
+		return [{
+			"speaker": boss, "portrait": portrait,
+			"text": "Tiket '%s' ada di tanganmu. Alat wajib: %s.%s\n\nPergi ke Meja Kerja Crimping di sebelah kanan dan kerjakan sesuai standar %s!" % [
+				String(q.get("title", "")), GameState.tool_label(need), hint,
+				String(q.get("standard_needed", "EIA/TIA-568B"))],
+			"choices": [
+				{
+					"text": "Siap Pak, saya langsung kerjakan di Meja Kerja!",
+					"callback": null
+				},
+				{
+					"text": "[TRICK RAHASIA] Pak Budi, saya menyerah dan ingin resign...",
+					"callback": Callable(self, "_on_boss_resign_requested")
+				}
+			]
+		}]
+
+	if GameState.completed_quests_today > 0:
+		return [{
+			"speaker": boss, "portrait": portrait,
+			"text": "Kerja bagus, Rian! Tahap %d sudah tuntas dan tiketmu masuk kantong.\n\nKuota harimu habis - pulang ke kosan dan tidur di kasur. Besok alat tahap %d menanti di toko." % [
+				stage - 1, stage],
+			"choices": [
+				{
+					"text": "Baik Pak, saya akan pulang ke kosan.",
+					"callback": null
+				},
+				{
+					"text": "[TRICK RAHASIA] Pak Budi, saya lelah dan ingin resign saja...",
+					"callback": Callable(self, "_on_boss_resign_requested")
+				}
+			]
+		}]
+
+	# Belum ambil quest: arahkan sesuai progres alat.
+	var tool_name := GameState.stage_tool_name(stage)
+	if stage > 5:
+		return [{
+			"speaker": boss, "portrait": portrait,
+			"text": "Semua 5 tahap praktikum sudah kamu selesaikan, Rian. Tidak ada tiket tersisa di papan. Kamu resmi lulus program magang jaringan! \n\nTerima kasih sudah menjaga backbone NOC tetap hijau.",
+			"choices": [
+				{
+					"text": "Terima kasih banyak atas bimbingannya, Pak Budi!",
+					"callback": null
+				},
+				{
+					"text": "[TRICK RAHASIA] Pak Budi, walau sudah lulus saya mau resign formal...",
+					"callback": Callable(self, "_on_boss_resign_requested")
+				}
+			]
+		}]
+	if not GameState.has_stage_tools(stage):
+		return [{
+			"speaker": boss, "portrait": portrait,
+			"text": "Hari ini kita masuk Tahap %d. Tapi tanganmu masih kosong - alat wajibnya belum kamu beli.\n\nBuka SHOP Mba Maya dan beli: %s. Kalau tiketmu kurang, kerjakan dulu sisa tahap sebelumnya." % [
+				stage, tool_name],
+			"choices": [
+				{
+					"text": "Siap Pak, saya beli alatnya dulu di Mba Maya.",
+					"callback": null
+				},
+				{
+					"text": "[TRICK RAHASIA] Pak Budi, beli alatnya susah, saya mau resign...",
+					"callback": Callable(self, "_on_boss_resign_requested")
+				}
+			]
+		}]
+		
+	# Alat sudah lengkap: tawarkan untuk langsung ambil tiket tugas
+	var q_target: Dictionary = {}
+	for item in GameState.quest_templates:
+		if int(item.get("stage", 0)) == stage:
+			q_target = item
+			break
+	if not q_target.is_empty() and GameState.can_accept_quest_for(q_target):
+		return [{
+			"speaker": boss, "portrait": portrait,
+			"text": "Alatmu sudah lengkap untuk Tahap %d (%s)! Tiket tugas '%s' siap kamu kerjakan. Mau langsung ambil tugasnya sekarang?" % [
+				stage, tool_name, q_target.get("title", "")
+			],
+			"choices": [
+				{
+					"text": "Ambil Tiket Tugas & Menuju Meja Kerja",
+					"callback": Callable(self, "_accept_quest_and_go_workbench").bind(q_target)
+				},
+				{
+					"text": "Siap Pak, Nanti Saya Ambil di Papan",
+					"callback": null
+				},
+				{
+					"text": "[TRICK RAHASIA] Pak Budi, tugasnya berat, saya resign saja...",
+					"callback": Callable(self, "_on_boss_resign_requested")
+				}
+			]
+		}]
+
+	return [{
+		"speaker": boss, "portrait": portrait,
+		"text": "Alatmu sudah lengkap untuk Tahap %d. Sekarang buka Papan Tugas di sebelah kiriku dan ambil tiketnya.\n\nStandar yang dipakai tetap EIA/TIA-568B." % stage,
+		"choices": [
 			{
-				"speaker": "Pak Budi (Lead Engineer)",
-				"portrait": "res://assets/sprites/portraits/portrait_supervisor.png",
-				"text": "Tugasmu saat ini: '%s'. Pergi ke Meja Kerja Crimping di sebelah kanan untuk merakit kabel sesuai standar!" % GameState.active_quest.get("title", "")
-			}
-		])
-	elif GameState.completed_quests_today > 0:
-		dialogue_box.start_dialogue([
+				"text": "Siap Pak, saya buka papan tugas sekarang.",
+				"callback": null
+			},
 			{
-				"speaker": "Pak Budi (Lead Engineer)",
-				"portrait": "res://assets/sprites/portraits/portrait_supervisor.png",
-				"text": "Kerja bagus hari ini, Rian! Sudah %d tugas terselesaikan dengan tuntas. Kamu bisa pulang ke kosan untuk istirahat, atau ambil tugas tambahan di papan!" % GameState.completed_quests_today
+				"text": "[TRICK RAHASIA] Pak Budi, saya menyerah dan mau resign...",
+				"callback": Callable(self, "_on_boss_resign_requested")
 			}
-		])
+		]
+	}]
+
+func _on_boss_resign_requested() -> void:
+	player.can_move = false
+	_focus_in_cam()
+	dialogue_box.start_dialogue([
+		{
+			"speaker": "Pak Budi (Lead Network Engineer)",
+			"portrait": "res://assets/sprites/portraits/portrait_supervisor.png",
+			"text": "APA?! Kamu beneran mau MENYERAH & RESIGN di hari pertama magang, Rian?!\n\nMeja kerja dan rak server NOC masih membutuhkan kabel buatanmu. Kamu yakin mau angkat kaki sekarang juga?",
+			"choices": [
+				{
+					"text": "Ya, saya yakin 100% ingin resign sekarang. (GAME OVER)",
+					"callback": Callable(self, "_trigger_resign_game_over")
+				},
+				{
+					"text": "Maaf Pak, saya cuma bercanda! Saya kembali bekerja.",
+					"callback": null
+				}
+			]
+		}
+	])
+
+func _trigger_resign_game_over() -> void:
+	if is_instance_valid(AudioManager):
+		AudioManager.play_sfx("test_fail")
+	var sm = get_node_or_null("/root/SceneManager")
+	if sm and sm.has_method("change_scene"):
+		sm.change_scene("res://src/scenes/end_game/game_over_scene.tscn", "Memproses Pengunduran Diri...")
 	else:
-		dialogue_box.start_dialogue([
-			{
-				"speaker": "Pak Budi (Lead Engineer)",
-				"portrait": "res://assets/sprites/portraits/portrait_supervisor.png",
-				"text": "Ingat prinsip penting: Standar EIA/TIA-568B paling sering dipakai (Putih-Orange, Orange, Putih-Hijau, Biru...). Jangan sampai salah urutan pin!"
-			}
-		])
+		get_tree().change_scene_to_file("res://src/scenes/end_game/game_over_scene.tscn")
 
 func _on_server_rack_interacted(_p) -> void:
 	player.can_move = false
@@ -197,10 +336,90 @@ func _open_shop() -> void:
 	_focus_in_cam()
 	shop_modal.open()
 
+func _on_shop_closed() -> void:
+	player.can_move = true
+	get_viewport().gui_release_focus()
+	_focus_out_cam()
+	
+	# Jika pemain baru saja membeli alat wajib untuk tahap quest yang tersedia
+	if _last_purchased_tool_stage > 0:
+		var st := _last_purchased_tool_stage
+		var tname := _last_purchased_tool_name
+		_last_purchased_tool_stage = 0
+		_last_purchased_tool_name = ""
+		
+		var q_target: Dictionary = {}
+		for item in GameState.quest_templates:
+			if int(item.get("stage", 0)) == st:
+				q_target = item
+				break
+				
+		if not q_target.is_empty() and GameState.active_quest.is_empty() and GameState.can_accept_quest_for(q_target):
+			player.can_move = false
+			_focus_in_cam()
+			dialogue_box.start_dialogue([
+				{
+					"speaker": "Mba Maya (Logistik Toko)",
+					"portrait": "res://assets/sprites/portraits/portrait_shopkeeper.png",
+					"text": "Alat '%s' sudah berhasil kamu beli! Tiket tugas Tahap %d ('%s') sekarang sudah siap dikerjakan. Mau langsung ambil tiketnya sekarang?" % [
+						tname, st, q_target.get("title", "")
+					],
+					"choices": [
+						{
+							"text": "Ya, Ambil Tiket & Menuju Meja Kerja",
+							"callback": Callable(self, "_accept_quest_and_go_workbench").bind(q_target)
+						},
+						{
+							"text": "Nanti Dulu, Mau Cek Sendiri",
+							"callback": null
+						}
+					]
+				}
+			])
+
+func _accept_quest_and_go_workbench(q: Dictionary) -> void:
+	GameState.accept_quest(q)
+	_go_to_workbench()
+
 func _on_workbench_interacted(_p) -> void:
 	player.can_move = false
 	_focus_in_cam()
 	if GameState.active_quest.is_empty():
+		var stage = GameState.unlocked_stage
+		var q_target: Dictionary = {}
+		for item in GameState.quest_templates:
+			if int(item.get("stage", 0)) == stage:
+				q_target = item
+				break
+		if not q_target.is_empty() and GameState.can_accept_quest_for(q_target):
+			dialogue_box.start_dialogue([
+				{
+					"speaker": "Meja Kerja Crimping",
+					"portrait": "res://assets/sprites/portraits/portrait_player_uniform.png",
+					"text": "Tiket tugas Tahap %d ('%s') belum diambil dari Papan Tugas, tapi alat wajibmu (%s) sudah lengkap! Mau langsung ambil tugas ini dan mulai merakit kabel?" % [stage, q_target.get("title", ""), GameState.stage_tool_name(stage)],
+					"choices": [
+						{
+							"text": "Ambil Tiket & Masuk ke Meja Kerja (Minigame)",
+							"callback": Callable(self, "_accept_quest_and_go_workbench").bind(q_target)
+						},
+						{
+							"text": "Nanti Dulu",
+							"callback": null
+						}
+					]
+				}
+			])
+			return
+		elif not q_target.is_empty() and not GameState.has_stage_tools(stage):
+			var req_tool = GameState.stage_tool_name(stage)
+			dialogue_box.start_dialogue([
+				{
+					"speaker": "Meja Kerja Crimping",
+					"portrait": "res://assets/sprites/portraits/portrait_player_uniform.png",
+					"text": "Belum ada tiket tugas aktif dan alat wajib Tahap %d (%s) belum kamu miliki! Beli alatnya di Toko Mba Maya dulu." % [stage, req_tool]
+				}
+			])
+			return
 		dialogue_box.start_dialogue([
 			{
 				"speaker": "Meja Kerja Crimping",

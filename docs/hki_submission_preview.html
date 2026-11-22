@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Daftar Hak Cipta (HKI UM) — Patch &amp; Ping</title>
+<style>
+  :root{
+    --ink:#171717; --ink-strong:#0a0a0a; --muted:#78716c; --faint:#a8a29e;
+    --line:#e7e5e4; --line-strong:#d6d3d1;
+    --amber:#b45309; --submit:#525252; --submit-hover:#404040;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:28px 24px 44px; background:#fff; color:var(--ink);
+    font:13.5px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  .replica{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+  .replica b{color:#44403c;font-weight:600}
+  h1{font-size:18px;font-weight:650;color:var(--ink-strong);margin:0 0 3px;letter-spacing:-.01em}
+  .sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+  .card{border:1px solid var(--line);border-radius:8px;padding:22px 24px 24px;background:#fff}
+  .sec{display:flex;align-items:center;gap:12px;color:#44403c;font-size:12px;font-weight:600;margin:22px 0 14px}
+  .sec:first-child{margin-top:0}
+  .sec::before,.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+  .field{margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:500;color:var(--ink);margin-bottom:6px}
+  input[type=text],textarea{border:1px solid var(--line-strong);border-radius:6px;background:#fff;width:100%;
+    padding:8px 12px;font:inherit;font-size:13.5px;color:var(--ink);line-height:1.4}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:#a3a3a3}
+  textarea{min-height:210px;resize:vertical;field-sizing:content}
+  .select-box{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:6px;
+    background:#fff;padding:8px 12px;font-size:13.5px;min-height:36px}
+  .select-box .val{flex:1;color:var(--ink)}
+  .select-box .ph{flex:1;color:var(--faint)}
+  .select-box svg{color:var(--muted);flex:0 0 auto}
+  .help{display:flex;gap:6px;font-size:12px;color:var(--muted);font-style:italic;margin-top:7px;line-height:1.45}
+  .help svg{flex:0 0 auto;margin-top:2px;color:var(--muted)}
+  .tiny{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .upload{border:1.5px dashed var(--line-strong);border-radius:8px;padding:16px;text-align:center;
+    color:var(--muted);font-size:13px}
+  .upload .ic{display:block;margin:0 auto 6px;color:var(--muted)}
+  .upload.filled{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-style:solid;border-color:var(--line)}
+  .upload.filled .ic{margin:0}
+  .fname{flex:1;min-width:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fsize{font-size:12px;color:var(--muted);flex:0 0 auto}
+  .rm{color:var(--faint);background:none;border:0;padding:3px;cursor:pointer;line-height:0}
+  .flag{color:var(--amber);font-weight:600;margin-left:2px}
+  .creator{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;margin-bottom:8px;background:#fff}
+  .grip{color:var(--faint);cursor:grab;line-height:0;flex:0 0 auto}
+  .who{flex:1;min-width:0}
+  .who .nm{font-size:13.5px;font-weight:600;color:var(--ink-strong)}
+  .who .meta{font-size:12px;color:var(--muted)}
+  .btn-add{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:500;
+    color:var(--ink);background:#fff;border:1px solid var(--line-strong);border-radius:6px;padding:7px 12px;cursor:pointer}
+  .btn-add:hover{background:#fafaf9}
+  .creator-hint{font-size:11.5px;color:var(--muted);margin-top:8px}
+  .submit{display:block;width:100%;margin-top:24px;background:var(--submit);color:#fff;border:0;border-radius:6px;
+    padding:11px 14px;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.01em;cursor:pointer}
+  .submit:hover{background:var(--submit-hover)}
+  .notes{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:14px 16px 15px;background:#fafaf9}
+  .notes h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 9px;font-weight:600}
+  .notes ul{margin:0;padding-left:17px;font-size:12.5px;color:#44403c}
+  .notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="replica"><b>Preview replika</b> · hakciptaum.ahapixel.id/submit · bukan situs asli</span>
+  <h1>Daftar Hak Cipta</h1>
+  <p class="sub">Silakan lengkapi formulir di bawah ini untuk mendaftar hak cipta baru.</p>
+
+  <form class="card" onsubmit="return false">
+
+    <div class="sec">Informasi Hak Cipta</div>
+
+    <div class="field">
+      <label>Judul</label>
+      <input type="text" value="Patch &amp; Ping: LAN Operations">
+    </div>
+
+    <div class="field">
+      <label>Produk Hasil</label>
+      <div class="select-box"><span class="val">Perangkat Lunak (Gim)</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7.5l5 5 5-5"/></svg></div>
+    </div>
+
+    <div class="field">
+      <label>Jenis</label>
+      <div class="select-box"><span class="val">Hak Cipta</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7.5l5 5 5-5"/></svg></div>
+    </div>
+
+    <div class="field">
+      <label>Sub Jenis</label>
+      <div class="select-box"><span class="val">Program Komputer</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7.5l5 5 5-5"/></svg></div>
+    </div>
+
+    <div class="field">
+      <label>Nilai Aset Karya</label>
+      <input type="text" value="1500000">
+      <div class="help">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.2"/><path d="M10 9.2v4"/><path d="M10 6.6h.01"/></svg>
+        Nominal pada SK Penelitian/Pengabdian, selain PPM diberi estimasi biaya produksi karya
+      </div>
+      <div class="tiny"><span class="flag">◆</span> angka contoh — ganti dengan estimasi biaya produksi riil (tanpa titik/koma)</div>
+    </div>
+
+    <div class="field">
+      <label>Kota diumumkan</label>
+      <div class="select-box"><span class="val">Malang</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7.5l5 5 5-5"/></svg></div>
+    </div>
+
+    <div class="field">
+      <label>Tanggal diumumkan</label>
+      <div class="select-box"><span class="val">11 November 2026</span>
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M3.5 8.2h13"/><path d="M7 3v3M13 3v3"/></svg></div>
+    </div>
+
+    <div class="field">
+      <label>Deskripsi</label>
+      <textarea rows="6">Patch &amp; Ping: LAN Operations adalah gim edukasi 2D pixel art bergenre simulasi teknis dan puzzle yang mengangkat materi Media Transmisi Fisik dan Pengujian Konektivitas Jaringan Lokal pada kurikulum vokasi TJKT/PPLG. Pemain berperan sebagai teknisi jaringan yang menyelesaikan tiket insiden mulai dari mengupas kabel UTP, menyusun 8 pin sesuai standar T568A/T568B, crimping konektor RJ-45, menguji kabel dengan LAN tester, hingga memverifikasi konektivitas jaringan melalui terminal perintah ping. Gim dibangun dengan Godot Engine 4.7.2 (GDScript) dan terdiri atas 3 level skenario (Laboratorium CBT, Startup Office, Data Center NOC) dengan sistem evaluasi Rank S/A/B/C. Karya dikembangkan oleh tiga pencipta dari Fakultas Teknik Universitas Negeri Malang sebagai luaran mata kuliah Workshop Pengembangan Perangkat Lunak dan Gim (PPLG) semester gasal 2026/2027.</textarea>
+    </div>
+
+    <div class="field">
+      <label>Lampiran</label>
+      <div class="upload filled">
+        <svg class="ic" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#16a34a" stroke-width="1.7"><path d="M4 10.5l4 4 8-9"/></svg>
+        <span class="fname">Dokumentasi_Patch_and_Ping_LAN_Operations.pdf <span class="flag">◆</span></span>
+        <span class="fsize">0,9 MB</span>
+        <button type="button" class="rm" title="Hapus file"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
+      </div>
+      <div class="tiny">Kriteria lampiran: Maksimal: 1 MB &nbsp;·&nbsp; <span class="flag">◆</span> nama file contoh — gabungkan dokumentasi (GDD + screenshot) + listing source code jadi 1 PDF kecil</div>
+    </div>
+
+    <div class="sec">Hilirisasi (Optional)</div>
+
+    <div class="field">
+      <label>Jenis Hilirisasi</label>
+      <div class="select-box"><span class="ph">Pilih jenis hilirisasi</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7.5l5 5 5-5"/></svg></div>
+    </div>
+
+    <div class="field">
+      <label>Lampiran PKS</label>
+      <div class="upload">
+        <svg class="ic" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13V5"/><path d="M7 8l3-3 3 3"/><path d="M4 13.5V15a1 1 0 001 1h10a1 1 0 001-1v-1.5"/></svg>
+        Upload file lampiran PKS
+      </div>
+      <div class="tiny">Opsional — kosongkan bila belum ada Perjanjian Kerja Sama dengan mitra.</div>
+    </div>
+
+    <div class="sec">Pencipta</div>
+
+    <div class="creator">
+      <span class="grip"><svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor"><circle cx="7.2" cy="4.5" r="1.15"/><circle cx="7.2" cy="10" r="1.15"/><circle cx="7.2" cy="15.5" r="1.15"/><circle cx="12.8" cy="4.5" r="1.15"/><circle cx="12.8" cy="10" r="1.15"/><circle cx="12.8" cy="15.5" r="1.15"/></svg></span>
+      <span class="who"><span class="nm">Muhammad Rayhan Najib</span>
+        <span class="meta">NIM 240533600012 · Lead Programmer &amp; System Architect</span></span>
+      <button type="button" class="rm" title="Hapus pencipta"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
+    </div>
+
+    <div class="creator">
+      <span class="grip"><svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor"><circle cx="7.2" cy="4.5" r="1.15"/><circle cx="7.2" cy="10" r="1.15"/><circle cx="7.2" cy="15.5" r="1.15"/><circle cx="12.8" cy="4.5" r="1.15"/><circle cx="12.8" cy="10" r="1.15"/><circle cx="12.8" cy="15.5" r="1.15"/></svg></span>
+      <span class="who"><span class="nm">Luigy M. C. Liem Saunoah</span>
+        <span class="meta">NIM 240533605298 · Lead 2D Pixel Artist &amp; UI/UX Designer</span></span>
+      <button type="button" class="rm" title="Hapus pencipta"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
+    </div>
+
+    <div class="creator">
+      <span class="grip"><svg viewBox="0 0 20 20" width="15" height="15" fill="currentColor"><circle cx="7.2" cy="4.5" r="1.15"/><circle cx="7.2" cy="10" r="1.15"/><circle cx="7.2" cy="15.5" r="1.15"/><circle cx="12.8" cy="4.5" r="1.15"/><circle cx="12.8" cy="10" r="1.15"/><circle cx="12.8" cy="15.5" r="1.15"/></svg></span>
+      <span class="who"><span class="nm">M. Faizun Ni'am</span>
+        <span class="meta">NIM 240533600539 · Audio Composer, Level Designer &amp; QA Lead</span></span>
+      <button type="button" class="rm" title="Hapus pencipta"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l8 8M14 6l-8 8"/></svg></button>
+    </div>
+
+    <button type="button" class="btn-add">+ Tambah</button>
+    <div class="creator-hint">Drag icon ⠿ untuk mengurutkan</div>
+
+    <button type="submit" class="submit">Submit</button>
+  </form>
+
+  <div class="notes">
+    <h2>Catatan pengisian · <span class="flag">◆</span> = perlu dicek saat mengisi di situs asli</h2>
+    <ul>
+      <li><span class="flag">◆</span> <b>Produk Hasil / Jenis / Sub Jenis</b> — daftar opsi dropdown belum terlihat. Pilih yang setara: <i>Hak Cipta → Program Komputer</i>.</li>
+      <li><span class="flag">◆</span> <b>Nilai Aset Karya</b> — "1500000" hanya contoh; isi estimasi biaya produksi riil sesuai catatan form (tanpa titik/koma).</li>
+      <li><span class="flag">◆</span> <b>Lampiran</b> — batas ukuran kecil (tampilan situs: "Maksimal: 1 MB"); gabungkan dokumentasi + listing kode jadi satu PDF.</li>
+      <li><b>Hilirisasi / PKS</b> — dikosongkan (opsional, hanya bila ada PKS dengan mitra).</li>
+      <li><b>Saat isi asli</b>: detail per-pencipta (NIK/alamat/email/HP) muncul setelah klik <i>+ Tambah</i> — ambil dari checklist template HKI.</li>
+      <li><b>Setelah Submit</b>: simpan screenshot + nomor permohonan.</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>

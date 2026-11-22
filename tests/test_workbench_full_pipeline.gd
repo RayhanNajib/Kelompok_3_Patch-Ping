@@ -66,6 +66,15 @@ func _init() -> void:
 	assert(wb.current_step == 3, "Tahap 3: harus pindah ke Tahap 3")
 	assert(wb.btn_step3_next.disabled == true, "Tahap 3: Tombol next harus terkunci sebelum kedua ujung dicrimp")
 	
+	# Verifikasi & susun pinout ke T568B
+	for i in range(8):
+		wb.slots_a[i] = wb.T568B_PINOUT[i]
+		wb.slots_b[i] = wb.T568B_PINOUT[i]
+	wb.crimp_results["A"]["pinout_ok"] = true
+	wb.crimp_results["B"]["pinout_ok"] = true
+	wb.crimp_results["A"]["scrambled"] = true
+	wb.crimp_results["B"]["scrambled"] = true
+
 	# Crimp Ujung A via gestur tuas ratchet
 	wb.crimp_lever_drag_active = true
 	wb.crimp_lever_start_y = 10.0
